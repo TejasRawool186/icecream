@@ -71,19 +71,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!isLoaded) return;
 
     if (!isSignedIn) {
-      router.push("/sign-in");
       setLoading(false);
       return;
     }
 
     // Get Clerk session token and store it for the API client
     try {
+      // getToken() without template returns the default session JWT
+      // This is enough for backend JWKS verification
       const token = await getToken();
       if (token && typeof window !== "undefined") {
         localStorage.setItem("icecream_token", token);
       }
-    } catch {
-      // token fetch failed — continue, API calls will fail with 401
+    } catch (err) {
+      console.error("Failed to get Clerk token:", err);
+      setLoading(false);
+      return;
     }
 
     // Set user from Clerk
@@ -120,10 +123,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       setProject(projectList[0]);
     } catch (err) {
+      console.error("AppContext load error:", err);
+      // Don't redirect on backend errors — show page with empty state
+      // Only redirect on auth failures
       if (err instanceof ApiError && err.status === 401) {
         router.push("/sign-in");
       }
     } finally {
+      // Always clear loading — prevents infinite skeleton
       setLoading(false);
     }
   }, [isLoaded, isSignedIn, clerkUser, getToken, router]);
