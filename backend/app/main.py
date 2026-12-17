@@ -13,7 +13,7 @@ from app.core.database import init_db
 # Import all models so SQLAlchemy registers them before create_all
 from app.models import user, source, quiz  # noqa: F401
 
-from app.api.v1 import auth, organizations, projects
+from app.api.v1 import auth, organizations, projects, sources
 
 settings = get_settings()
 logger = logging.getLogger("icecream")
@@ -58,6 +58,7 @@ prefix = settings.api_prefix
 app.include_router(auth.router, prefix=prefix)
 app.include_router(organizations.router, prefix=prefix)
 app.include_router(projects.router, prefix=prefix)
+app.include_router(sources.router, prefix=prefix)
 
 
 # ─── Health ───────────────────────────────────────────────────────────────────

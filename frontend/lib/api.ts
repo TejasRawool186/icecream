@@ -202,7 +202,9 @@ export interface Source {
   source_name: string;
   source_url?: string;
   status: "pending" | "processing" | "done" | "error";
+  error_message?: string;
   created_at: string;
+  updated_at: string;
 }
 
 export interface PresignedUploadResponse {
@@ -225,7 +227,6 @@ export const sources = {
 
   async completeUpload(payload: {
     source_id: string;
-    file_name: string;
   }): Promise<Source> {
     return request<Source>("/api/v1/sources/complete-upload", {
       method: "POST",
@@ -250,6 +251,32 @@ export const sources = {
   async process(sourceId: string): Promise<void> {
     return request<void>(`/api/v1/sources/${sourceId}/process`, {
       method: "POST",
+    });
+  },
+
+  async get(sourceId: string): Promise<Source> {
+    return request<Source>(`/api/v1/sources/${sourceId}`);
+  },
+
+  async retry(sourceId: string): Promise<Source> {
+    return request<Source>(`/api/v1/sources/${sourceId}/retry`, {
+      method: "POST",
+    });
+  },
+
+  async delete(sourceId: string): Promise<void> {
+    return request<void>(`/api/v1/sources/${sourceId}`, {
+      method: "DELETE",
+    });
+  },
+
+  async addGithub(payload: {
+    project_id: string;
+    repo_url: string;
+  }): Promise<Source> {
+    return request<Source>("/api/v1/sources/github", {
+      method: "POST",
+      body: payload,
     });
   },
 };
