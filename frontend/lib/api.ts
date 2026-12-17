@@ -376,3 +376,67 @@ export const knowledge = {
     );
   },
 };
+
+// ─── Quiz ───────────────────────────────────────────────────────────────────
+
+export interface QuizQuestion {
+  id: string;
+  activity_type:
+    | "multiple_choice"
+    | "true_false"
+    | "fill_blank"
+    | "single_word"
+    | "short_answer"
+    | "yes_no"
+    | "odd_one_out"
+    | "guess_the_answer";
+  question_text: string;
+  options?: string[];
+  correct_answer: string;
+  explanation: string;
+  source_reference: string;
+  difficulty: string;
+  evaluation_rubric?: Record<string, unknown>;
+}
+
+export interface Quiz {
+  id: string;
+  project_id: string;
+  title: string;
+  description?: string;
+  difficulty: string;
+  question_count: number;
+  created_at: string;
+}
+
+export interface QuizDetail extends Quiz {
+  questions: QuizQuestion[];
+}
+
+export interface GenerateQuizRequest {
+  title?: string;
+  difficulty?: "beginner" | "intermediate" | "advanced";
+  question_count?: number;
+  activity_types?: string[];
+  topic_filter?: string;
+}
+
+export const quizzes = {
+  async generate(
+    projectId: string,
+    payload: GenerateQuizRequest
+  ): Promise<QuizDetail> {
+    return request<QuizDetail>(
+      `/api/v1/projects/${projectId}/quizzes/generate`,
+      { method: "POST", body: payload }
+    );
+  },
+
+  async list(projectId: string): Promise<Quiz[]> {
+    return request<Quiz[]>(`/api/v1/projects/${projectId}/quizzes`);
+  },
+
+  async get(quizId: string): Promise<QuizDetail> {
+    return request<QuizDetail>(`/api/v1/quizzes/${quizId}`);
+  },
+};
