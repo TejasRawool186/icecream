@@ -1,0 +1,257 @@
+/**
+ * ICECREAM API client.
+ *
+ * All requests go to the FastAPI backend at NEXT_PUBLIC_API_URL.
+ * The JWT token is stored in localStorage under "icecream_token".
+ */
+
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+function getToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("icecream_token");
+}
+
+function setToken(token: string): void {
+  if (typeof window !== "undefined") {
+    localStorage.setItem("icecream_token", token);
+  }
+}
+
+function clearToken(): void {
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("icecream_token");
+  }
+}
+
+interface RequestOptions {
+  method?: "GET" | "POST" | "PATCH" | "DELETE" | "PUT";
+  body?: unknown;
+  headers?: Record<string, string>;
+}
+
+export class ApiError extends Error {
+  status: number;
+  detail: string;
+
+  constructor(status: number, detail: string) {
+    super(detail);
+    this.name = "ApiError";
+    this.status = status;
+    this.detail = detail;
+  }
+}
+
+async function request<T>(
+  path: string,
+  options: RequestOptions = {}
+): Promise<T> {
+  const { method = "GET", body, headers = {} } = options;
+
+  const token = getToken();
+  const requestHeaders: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...headers,
+  };
+
+  if (token) {
+    requestHeaders["Authorization"] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${BASE_URL}${path}`, {
+    method,
+    headers: requestHeaders,
+    body: body != null ? JSON.stringify(body) : undefined,
+  });
+
+  if (!response.ok) {
+    let detail = "An unexpected error occurred.";
+    try {
+      const errorBody = await response.json();
+      detail = errorBody?.detail ?? detail;
+    } catch {
+      // non-JSON error body
+    }
+    throw new ApiError(response.status, detail);
+  }
+
+  // 204 No Content
+  if (response.status === 204) {
+    return undefined as unknown as T;
+  }
+
+  return response.json() as Promise<T>;
+}
+
+// ─── Auth ──────────────────────────────────────────────────────────────────
+
+export interface AuthTokenResponse {
+  access_token: string;
+  token_type: string;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  created_at: string;
+}
+
+export const auth = {
+  async register(payload: {
+    name: string;
+    email: string;
+    password: string;
+  }): Promise<User> {
+    return request<User>("/api/v1/auth/register", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async login(payload: {
+    email: string;
+    password: string;
+  }): Promise<AuthTokenResponse> {
+    const data = await request<AuthTokenResponse>("/api/v1/auth/login", {
+      method: "POST",
+      body: payload,
+    });
+    setToken(data.access_token);
+    return data;
+  },
+
+  async logout(): Promise<void> {
+    clearToken();
+  },
+
+  async me(): Promise<User> {
+    return request<User>("/api/v1/auth/me");
+  },
+};
+
+// ─── Organizations ─────────────────────────────────────────────────────────
+
+export interface Organization {
+  id: string;
+  name: string;
+  description?: string;
+  website?: string;
+  created_at: string;
+}
+
+export const organizations = {
+  async list(): Promise<Organization[]> {
+    return request<Organization[]>("/api/v1/organizations");
+  },
+
+  async create(payload: {
+    name: string;
+    description?: string;
+    website?: string;
+  }): Promise<Organization> {
+    return request<Organization>("/api/v1/organizations", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async get(id: string): Promise<Organization> {
+    return request<Organization>(`/api/v1/organizations/${id}`);
+  },
+};
+
+// ─── Projects ──────────────────────────────────────────────────────────────
+
+export interface Project {
+  id: string;
+  organization_id: string;
+  name: string;
+  description?: string;
+  status: string;
+  created_at: string;
+}
+
+export const projects = {
+  async list(): Promise<Project[]> {
+    return request<Project[]>("/api/v1/projects");
+  },
+
+  async create(payload: {
+    organization_id: string;
+    name: string;
+    description?: string;
+  }): Promise<Project> {
+    return request<Project>("/api/v1/projects", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async get(id: string): Promise<Project> {
+    return request<Project>(`/api/v1/projects/${id}`);
+  },
+};
+
+// ─── Sources ───────────────────────────────────────────────────────────────
+
+export interface Source {
+  id: string;
+  project_id: string;
+  source_type: "pdf" | "docx" | "markdown" | "txt" | "url" | "github";
+  source_name: string;
+  source_url?: string;
+  status: "pending" | "processing" | "done" | "error";
+  created_at: string;
+}
+
+export interface PresignedUploadResponse {
+  upload_url: string;
+  source_id: string;
+  storage_key: string;
+}
+
+export const sources = {
+  async getUploadUrl(payload: {
+    project_id: string;
+    file_name: string;
+    file_type: string;
+  }): Promise<PresignedUploadResponse> {
+    return request<PresignedUploadResponse>("/api/v1/sources/upload-url", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async completeUpload(payload: {
+    source_id: string;
+    file_name: string;
+  }): Promise<Source> {
+    return request<Source>("/api/v1/sources/complete-upload", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async addUrl(payload: {
+    project_id: string;
+    url: string;
+  }): Promise<Source> {
+    return request<Source>("/api/v1/sources/url", {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async list(projectId: string): Promise<Source[]> {
+    return request<Source[]>(`/api/v1/sources?project_id=${projectId}`);
+  },
+
+  async process(sourceId: string): Promise<void> {
+    return request<void>(`/api/v1/sources/${sourceId}/process`, {
+      method: "POST",
+    });
+  },
+};
+
+export { setToken, clearToken, getToken };

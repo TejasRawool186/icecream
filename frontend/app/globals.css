@@ -1,0 +1,224 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────────────────────────────────────────────
+   ICECREAM — Global CSS Variables (Winter Design System)
+─────────────────────────────────────────────── */
+:root {
+  /* Core palette */
+  --color-sky: #77ddf5;
+  --color-ice: #b8f0ff;
+  --color-snow: #eafbff;
+  --color-arctic: #174b79;
+
+  /* Action palette */
+  --color-orange: #ffad35;
+  --color-berry: #f04468;
+  --color-purple: #a65beb;
+  --color-mint: #49db59;
+
+  /* Text */
+  --text-primary: #0d2e4a;
+  --text-secondary: #2d5f82;
+  --text-muted: #5a8aaa;
+
+  /* Surfaces */
+  --surface-bg: #eafbff;
+  --surface-card: rgba(184, 240, 255, 0.55);
+  --surface-panel: rgba(234, 251, 255, 0.9);
+  --surface-modal: rgba(255, 255, 255, 0.92);
+
+  /* Borders */
+  --border-ice: rgba(119, 221, 245, 0.35);
+  --border-arctic: rgba(23, 75, 121, 0.15);
+
+  /* Shadows */
+  --shadow-card: 0 4px 24px rgba(23, 75, 121, 0.08),
+    0 1px 4px rgba(23, 75, 121, 0.05);
+  --shadow-modal: 0 16px 64px rgba(23, 75, 121, 0.18);
+  --shadow-icy: inset 0 1px 2px rgba(255, 255, 255, 0.7),
+    0 2px 8px rgba(119, 221, 245, 0.3);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+}
+
+/* ───────────────────────────────────────────────
+   Base resets
+─────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ───────────────────────────────────────────────
+   Typography helpers
+─────────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-nunito-sans), system-ui, sans-serif;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+code, pre, kbd, samp {
+  font-family: var(--font-jetbrains-mono), "Courier New", monospace;
+}
+
+/* ───────────────────────────────────────────────
+   Scrollbar (winter tinted)
+─────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-snow);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-sky);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-arctic);
+}
+
+/* ───────────────────────────────────────────────
+   Winter gradient backgrounds
+─────────────────────────────────────────────── */
+.bg-winter-hero {
+  background: linear-gradient(
+    160deg,
+    #77ddf5 0%,
+    #b8f0ff 55%,
+    #eafbff 100%
+  );
+}
+
+.bg-winter-deep {
+  background: linear-gradient(
+    160deg,
+    #174b79 0%,
+    #1e6397 50%,
+    #2d7cb5 100%
+  );
+}
+
+/* ───────────────────────────────────────────────
+   Ice-pill button base
+─────────────────────────────────────────────── */
+.btn-ice-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #b8f0ff 0%, #77ddf5 100%);
+  box-shadow: var(--shadow-icy);
+  color: var(--color-arctic);
+  font-family: var(--font-nunito-sans), sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  border: none;
+  cursor: pointer;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out,
+    filter 150ms ease-out;
+}
+
+.btn-ice-pill:hover {
+  transform: scale(1.03);
+  filter: brightness(1.05);
+}
+
+.btn-ice-pill:active {
+  transform: scale(0.97);
+}
+
+.btn-ice-pill:focus-visible {
+  outline: 2px solid var(--color-arctic);
+  outline-offset: 3px;
+}
+
+/* ───────────────────────────────────────────────
+   Snow-cap card
+─────────────────────────────────────────────── */
+.card-snow {
+  position: relative;
+  background: var(--surface-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-ice);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: visible;
+}
+
+.card-snow::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 10%;
+  right: 10%;
+  height: 14px;
+  background: white;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: 0 -2px 6px rgba(119, 221, 245, 0.25);
+}
+
+/* ───────────────────────────────────────────────
+   Focus ring accessible override
+─────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-arctic);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ───────────────────────────────────────────────
+   Reduced motion
+─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
