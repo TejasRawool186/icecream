@@ -20,6 +20,10 @@ env/
 out/
 dist/
 build/
+*.tsbuildinfo
+
+# Archives
+icecream-prototype-frontend.zip
 
 # Database
 *.db
