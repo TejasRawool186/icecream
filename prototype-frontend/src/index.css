@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+:root {
+  --ice-navy: #07194D;
+  --ice-royal: #153D8A;
+  --ice-arctic: #64C8EF;
+  --ice-cyan: #B8EDFF;
+  --ice-snow: #F5FCFF;
+  --ice-mist: #EDF7FC;
+  --ice-aurora: #36D8C4;
+  --ice-amber: #FFB84E;
+  --ice-violet: #9F8BFF;
+
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: var(--ice-navy);
+  color: var(--ice-navy);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Custom subtle horizontal scrollbar for interactive quiz studio rail */
+.ice-scroll-rail {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(21, 61, 138, 0.25) transparent;
+}
+.ice-scroll-rail::-webkit-scrollbar {
+  height: 6px;
+}
+.ice-scroll-rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ice-scroll-rail::-webkit-scrollbar-thumb {
+  background-color: rgba(21, 61, 138, 0.22);
+  border-radius: 9999px;
+}
+
+/* Aurora shimmer subtle GPU-only animation */
+@keyframes auroraDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(2%, -1.5%, 0) scale(1.04);
+    opacity: 0.62;
+  }
+}
+
+.aurora-glow {
+  animation: auroraDrift 14s ease-in-out infinite;
+}
+
+@keyframes dashStream {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.animate-dash-stream {
+  animation: dashStream 2.8s linear infinite;
+}
+
+/* Focus visibility for keyboard accessibility */
+:focus-visible {
+  outline: 2px solid #36D8C4;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .aurora-glow,
+  .animate-dash-stream {
+    animation: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
