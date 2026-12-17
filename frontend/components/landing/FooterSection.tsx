@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Snowflake } from "lucide-react";
+import { WINTER_ASSETS } from "@/lib/winterAssets";
 
 const NAV_COLUMNS = [
   {
@@ -34,7 +35,7 @@ export function FooterSection() {
     >
       {/* Subtle decorative winter snowflake & pine accents */}
       <img
-        src="/winter/story/snowflakes.png"
+        src={WINTER_ASSETS.story.snowflakes}
         alt=""
         aria-hidden="true"
         loading="lazy"

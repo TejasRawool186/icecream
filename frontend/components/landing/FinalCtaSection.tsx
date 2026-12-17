@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useAuth } from "@clerk/nextjs";
-import { RevealBlock } from "./StoryPrimitives";
+import { WINTER_ASSETS } from "@/lib/winterAssets";
+import { ParallaxLayer, RevealBlock } from "./StoryPrimitives";
 
 export function FinalCtaSection() {
   const { isSignedIn } = useAuth();
@@ -11,46 +12,67 @@ export function FinalCtaSection() {
   return (
     <section
       aria-labelledby="final-cta-heading"
-      className="relative overflow-hidden bg-[#07194D] pt-20 pb-24 sm:pt-28 sm:pb-32 text-[#F5FCFF]"
+      className="relative overflow-x-clip bg-[#07194D] pt-24 pb-28 sm:pt-32 sm:pb-36 text-[#F5FCFF]"
     >
-      {/* Decorative stars & ice crystal accents */}
-      <img
-        src="/winter/story/magical-glowing-stars.png"
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-        decoding="async"
-        className="pointer-events-none absolute left-10 top-10 h-24 w-24 object-contain opacity-75 animate-twinkle select-none"
-      />
-      <img
-        src="/winter/story/blue-ice-crystals.png"
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-        decoding="async"
-        className="pointer-events-none absolute right-10 top-12 hidden sm:block h-24 w-24 object-contain opacity-65 select-none"
-      />
-
-      {/* Background pine forest & cozy cabin scenery */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-6 z-0 flex items-end justify-between opacity-45"
+      {/* Twinkling stars & floating ice crystals framing the CTA */}
+      <ParallaxLayer
+        speed={-0.1}
+        className="pointer-events-none absolute left-6 top-10 z-0 sm:left-12"
       >
         <img
-          src="/winter/story/pine-forest-dense.png"
+          src={WINTER_ASSETS.story.magicalGlowingStars}
           alt=""
+          aria-hidden="true"
           loading="lazy"
           decoding="async"
-          className="h-44 sm:h-64 w-auto object-contain select-none"
+          className="animate-twinkle h-20 w-20 sm:h-28 sm:w-28 object-contain opacity-80 select-none"
         />
+      </ParallaxLayer>
+
+      <ParallaxLayer
+        speed={0.08}
+        className="pointer-events-none absolute right-6 top-12 z-0 hidden sm:block sm:right-12"
+      >
         <img
-          src="/winter/story/snowy-cabin-main.png"
+          src={WINTER_ASSETS.story.blueIceCrystals}
           alt=""
+          aria-hidden="true"
           loading="lazy"
           decoding="async"
-          className="hidden md:block h-44 sm:h-56 w-auto object-contain select-none"
+          className="animate-crystal-bob h-24 w-24 sm:h-28 sm:w-28 object-contain opacity-70 select-none"
         />
-      </div>
+      </ParallaxLayer>
+
+      {/* Bottom corners: pine forest & glowing snowy cabin with subtle upward parallax */}
+      <ParallaxLayer
+        speed={-0.08}
+        className="pointer-events-none absolute inset-x-0 bottom-6 z-0"
+      >
+        <div className="flex items-end justify-between opacity-55">
+          <img
+            src={WINTER_ASSETS.story.pineForestDense}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="h-44 w-auto sm:h-64 object-contain select-none -ml-6 sm:ml-0"
+          />
+          <div className="relative hidden md:block">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-36 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,184,78,0.28),transparent_70%)] blur-xl"
+            />
+            <img
+              src={WINTER_ASSETS.story.snowyCabinMain}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              className="relative z-10 h-44 sm:h-56 w-auto object-contain select-none"
+            />
+          </div>
+        </div>
+      </ParallaxLayer>
 
       <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
         <RevealBlock>
@@ -96,16 +118,15 @@ export function FinalCtaSection() {
         </RevealBlock>
       </div>
 
-      {/* Bottom snowy ground mist transition into footer */}
+      {/* Drifting snowy ground mist across the bottom edge */}
       <img
-        src="/winter/story/snowy-ground-mist.png"
+        src={WINTER_ASSETS.story.snowyGroundMist}
         alt=""
         aria-hidden="true"
         loading="lazy"
         decoding="async"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 sm:h-24 w-full object-cover object-bottom opacity-60 select-none"
+        className="animate-drift pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 sm:h-24 w-full object-cover object-bottom opacity-60 select-none"
       />
     </section>
   );
 }
-

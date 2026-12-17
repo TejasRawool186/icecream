@@ -1,163 +1,188 @@
 "use client";
 
-import { RevealBlock, SectionHeading } from "./StoryPrimitives";
+import { BookOpen, Code2, Compass } from "lucide-react";
+import { WINTER_ASSETS } from "@/lib/winterAssets";
+import {
+  ParallaxLayer,
+  RevealBlock,
+  RidgeDivider,
+  SectionHeading,
+} from "./StoryPrimitives";
+
+const PILLARS = [
+  {
+    icon: BookOpen,
+    label: "Docs & Specs",
+    text: "PDFs, DOCX, and Markdown parsed with page and heading citations.",
+    delay: 0.1,
+  },
+  {
+    icon: Code2,
+    label: "Live Codebases",
+    text: "GitHub repositories and technical docs indexed alongside your architecture.",
+    delay: 0.2,
+  },
+  {
+    icon: Compass,
+    label: "Guided Mastery",
+    text: "Interactive quizzes and role-based onboarding paths built from your sources.",
+    delay: 0.3,
+  },
+];
 
 export function WinterWelcomeSection() {
   return (
     <section
       id="problem"
       aria-labelledby="welcome-heading"
-      className="relative overflow-hidden bg-[#F5FCFF] pt-20 pb-28 sm:pt-28 sm:pb-36 text-[#07194D]"
+      className="relative overflow-x-clip bg-gradient-to-b from-[#F5FCFF] via-[#F0FAFF] to-[#EDF7FC] pt-20 pb-32 sm:pt-28 sm:pb-40 text-[#07194D]"
     >
-      {/* Subtle drifting winter clouds in upper atmosphere */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-4 z-0 flex justify-between opacity-55"
+      {/* Background Layer (speed: -0.15): Edge-to-edge drifting winter clouds */}
+      <ParallaxLayer
+        speed={-0.15}
+        className="pointer-events-none absolute inset-x-0 top-6 z-0 overflow-hidden"
       >
-        <img
-          src="/winter/story/winter-clouds.png"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="animate-cloud-drift h-28 sm:h-40 w-auto object-contain select-none"
-        />
-        <img
-          src="/winter/story/winter-clouds.png"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="hidden md:block animate-cloud-drift h-32 w-auto object-contain opacity-75 select-none"
-        />
-      </div>
-
-      {/* Subtle falling snow particle overlay */}
-      <img
-        src="/winter/story/falling-snow-particles.png"
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-        decoding="async"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover opacity-20 select-none"
-      />
+        <div className="flex w-full items-start justify-between gap-8 opacity-60">
+          <img
+            src={WINTER_ASSETS.story.winterClouds}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="animate-drift h-28 w-auto sm:h-40 md:h-48 object-contain select-none"
+          />
+          <img
+            src={WINTER_ASSETS.story.winterClouds}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="animate-drift-slow hidden sm:block h-24 w-auto md:h-44 object-contain opacity-80 select-none"
+          />
+        </div>
+      </ParallaxLayer>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <RevealBlock>
           <SectionHeading
-            eyebrow="Welcome to Basecamp"
+            headingId="welcome-heading"
+            eyebrow="Arrive at Basecamp"
             title="Turn scattered project knowledge into a warm, guided arrival."
             description="New engineers shouldn't spend their first month hunting through disconnected PDFs, stale wikis, and sprawling repositories. ICECREAM brings every source into one clear winter basecamp."
             showPineAccent
           />
         </RevealBlock>
 
-        {/* Layered Winter Village Panorama */}
-        <RevealBlock delay={0.1} className="relative mt-12 sm:mt-16">
-          <div className="relative mx-auto max-w-5xl pt-6 pb-8">
-            {/* Background dense forest */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-8 z-0 flex items-end justify-between opacity-80">
+        {/* Open 2.5D Winter Meadow Stage (no boxed cards) */}
+        <div className="relative mx-auto mt-12 max-w-6xl pt-8 sm:mt-16">
+          {/* Soft snow-meadow ground aura */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-6 bottom-6 h-28 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(100,200,239,0.22),transparent_70%)] blur-xl"
+          />
+
+          {/* Midground Layer (speed: -0.05): Pine forest flanking left and right edges */}
+          <ParallaxLayer
+            speed={-0.05}
+            className="pointer-events-none absolute inset-x-0 bottom-6 z-[5]"
+          >
+            <div className="flex items-end justify-between opacity-90">
               <img
-                src="/winter/story/pine-forest-dense.png"
+                src={WINTER_ASSETS.story.pineForestDense}
                 alt=""
                 aria-hidden="true"
                 loading="lazy"
                 decoding="async"
-                className="h-36 sm:h-52 w-auto object-contain select-none"
+                className="h-36 w-auto sm:h-52 md:h-64 object-contain select-none -ml-4 sm:ml-0"
               />
               <img
-                src="/winter/story/pine-tree-cluster.png"
+                src={WINTER_ASSETS.story.pineTreeCluster}
                 alt=""
                 aria-hidden="true"
                 loading="lazy"
                 decoding="async"
-                className="hidden sm:block h-36 sm:h-48 w-auto object-contain select-none"
+                className="hidden sm:block h-36 w-auto sm:h-48 md:h-60 object-contain select-none -mr-4 sm:mr-0"
               />
             </div>
+          </ParallaxLayer>
 
-            {/* Supporting cabins + story signpost + main cabin */}
-            <div className="relative z-10 grid grid-cols-1 items-end gap-6 md:grid-cols-12">
-              <div className="hidden md:flex md:col-span-3 flex-col items-start justify-end gap-3">
+          {/* Focal Center Layer (speed: 0.08): Cabin rising gently with warm window glow + signpost */}
+          <ParallaxLayer speed={0.08} className="relative z-10">
+            <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-12">
+              <div className="hidden md:flex md:col-span-3 items-end justify-start gap-2 pb-2">
                 <img
-                  src="/winter/story/snowy-cabin-detail.png"
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  decoding="async"
-                  className="h-24 w-auto object-contain opacity-90 select-none"
-                />
-                <img
-                  src="/winter/story/wooden-signpost.png"
+                  src={WINTER_ASSETS.story.woodenSignpost}
                   alt="Wooden signpost marking the start of your onboarding trail"
                   loading="lazy"
                   decoding="async"
-                  className="h-32 w-auto object-contain animate-float-slow select-none"
+                  className="h-32 lg:h-40 w-auto object-contain animate-float-slow select-none drop-shadow-[0_14px_22px_rgba(7,25,77,0.12)]"
                 />
               </div>
 
-              <div className="md:col-span-6 flex justify-center">
+              <div className="relative md:col-span-6 flex justify-center">
+                {/* Warm glowing window accent aura behind the cabin */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-44 w-56 -translate-x-1/2 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,rgba(255,184,78,0.34),rgba(255,184,78,0.08)_55%,transparent_75%)] blur-xl"
+                />
                 <img
-                  src="/winter/story/snowy-cabin-main.png"
+                  src={WINTER_ASSETS.story.snowyCabinMain}
                   alt="Warm glowing snow-covered cabin representing the ICECREAM knowledge basecamp"
                   loading="lazy"
                   decoding="async"
-                  className="h-56 sm:h-72 md:h-80 w-auto object-contain drop-shadow-[0_20px_35px_rgba(7,25,77,0.14)] select-none"
+                  className="relative z-10 h-56 w-auto sm:h-72 md:h-80 object-contain drop-shadow-[0_24px_38px_rgba(7,25,77,0.16)] select-none"
                 />
               </div>
 
-              <div className="hidden md:flex md:col-span-3 flex-col items-end justify-end gap-3">
+              <div className="hidden md:flex md:col-span-3 items-end justify-end pb-3">
                 <img
-                  src="/winter/story/snowy-cabin-small.png"
+                  src={WINTER_ASSETS.story.snowyCabinSmall}
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
                   decoding="async"
-                  className="h-32 w-auto object-contain select-none"
+                  className="h-28 lg:h-36 w-auto object-contain opacity-95 drop-shadow-[0_14px_22px_rgba(7,25,77,0.12)] select-none"
                 />
               </div>
             </div>
-          </div>
+          </ParallaxLayer>
+        </div>
 
-          {/* Concise story pillars below the cabin scene */}
-          <div className="mx-auto mt-4 grid max-w-4xl gap-6 text-center sm:grid-cols-3 sm:text-left">
-            {[
-              {
-                label: "Docs & Specs",
-                text: "PDFs, DOCX, and Markdown parsed with page and heading citations.",
-              },
-              {
-                label: "Live Codebases",
-                text: "GitHub repositories and web docs indexed alongside your architecture.",
-              },
-              {
-                label: "Guided Mastery",
-                text: "Interactive quizzes and role-based onboarding paths built from your sources.",
-              },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-2xl border border-[#153D8A]/10 bg-white/85 px-5 py-4 shadow-[0_4px_20px_rgba(7,25,77,0.05)]"
-              >
-                <p className="font-display text-base font-bold text-[#07194D]">
-                  {item.label}
-                </p>
-                <p className="mt-1 text-sm text-[#153D8A]/80 leading-relaxed">
-                  {item.text}
-                </p>
-              </div>
-            ))}
-          </div>
-        </RevealBlock>
+        {/* Foreground Depth: Three frosted glassmorphic pillar badges anchored below the diorama */}
+        <div className="relative z-20 mx-auto mt-8 grid max-w-5xl gap-5 sm:grid-cols-3">
+          {PILLARS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <RevealBlock key={item.label} delay={item.delay}>
+                <div className="group h-full rounded-2xl border border-[#64C8EF]/35 bg-white/65 px-5 py-5 backdrop-blur-md shadow-[0_10px_30px_rgba(7,25,77,0.06)] transition-transform duration-200 hover:-translate-y-1 hover:border-[#64C8EF]/70 hover:bg-white/80">
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#07194D] text-[#B8EDFF] shadow-sm">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <p className="font-display text-base font-bold text-[#07194D]">
+                      {item.label}
+                    </p>
+                  </div>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#153D8A]/85">
+                    {item.text}
+                  </p>
+                </div>
+              </RevealBlock>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Bottom snowy ground mist transition */}
+      {/* Drifting mist + SVG snow-drift divider into Capabilities (#EDF7FC) */}
       <img
-        src="/winter/story/snowy-ground-mist.png"
+        src={WINTER_ASSETS.story.snowyGroundMist}
         alt=""
         aria-hidden="true"
         loading="lazy"
         decoding="async"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 sm:h-28 w-full object-cover object-bottom opacity-80 select-none"
+        className="animate-drift-slow pointer-events-none absolute inset-x-0 bottom-4 z-10 h-20 sm:h-28 w-full object-cover object-bottom opacity-65 select-none"
       />
+      <RidgeDivider fill="#EDF7FC" variant="drift" />
     </section>
   );
 }
-
