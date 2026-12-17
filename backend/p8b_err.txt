@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "D:\Icecream\backend\test_phase8_security.py", line 182, in <module>
+    ul, code = req("/api/v1/sources/upload-url","POST",
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Icecream\backend\test_phase8_security.py", line 21, in req
+    return json.loads(e.read()), e.code
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Tejas Rawool\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Tejas Rawool\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Tejas Rawool\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
