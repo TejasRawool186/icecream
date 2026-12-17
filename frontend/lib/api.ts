@@ -638,8 +638,7 @@ export interface SetupGuideData {
   note: string;
 }
 
-export const explore = {
-  async overview(projectId: string): Promise<ProjectOverview> {
+export const explore = {  async overview(projectId: string): Promise<ProjectOverview> {
     return request<ProjectOverview>(`/api/v1/projects/${projectId}/overview`);
   },
   async organization(projectId: string): Promise<Record<string, unknown>> {
@@ -659,5 +658,75 @@ export const explore = {
   },
   async setupGuide(projectId: string): Promise<SetupGuideData> {
     return request<SetupGuideData>(`/api/v1/projects/${projectId}/setup-guide`);
+  },
+};
+
+// ─── Onboarding ─────────────────────────────────────────────────────────────
+
+export interface JourneyStage {
+  id: string;
+  title: string;
+  description: string;
+  href: string;
+  status: "locked" | "available" | "completed";
+  is_current: boolean;
+}
+
+export interface Journey {
+  id: string;
+  project_id: string;
+  name: string;
+  target_role: string;
+  total_stages: number;
+  completed_stages: number;
+  progress_percentage: number;
+  stages: JourneyStage[];
+}
+
+export interface XPSummary {
+  total_xp: number;
+  level: number;
+  level_label: string;
+  streak_days: number;
+  badges: Array<{
+    id: string;
+    label: string;
+    description: string;
+    icon: string;
+    color: string;
+  }>;
+}
+
+export const onboarding = {
+  async listJourneys(projectId: string): Promise<Journey[]> {
+    return request<Journey[]>(`/api/v1/projects/${projectId}/journeys`);
+  },
+
+  async createJourney(
+    projectId: string,
+    payload: { name?: string; target_role?: string }
+  ): Promise<Journey> {
+    return request<Journey>(`/api/v1/projects/${projectId}/journeys`, {
+      method: "POST",
+      body: payload,
+    });
+  },
+
+  async getJourney(journeyId: string): Promise<Journey> {
+    return request<Journey>(`/api/v1/journeys/${journeyId}`);
+  },
+
+  async markStageComplete(
+    journeyId: string,
+    stageId: string
+  ): Promise<Journey> {
+    return request<Journey>(`/api/v1/journeys/${journeyId}/progress`, {
+      method: "POST",
+      body: { stage_id: stageId },
+    });
+  },
+
+  async getXP(projectId: string): Promise<XPSummary> {
+    return request<XPSummary>(`/api/v1/projects/${projectId}/xp`);
   },
 };

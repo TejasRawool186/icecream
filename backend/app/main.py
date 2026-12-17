@@ -11,9 +11,9 @@ from app.core.config import get_settings
 from app.core.database import init_db
 
 # Import all models so SQLAlchemy registers them before create_all
-from app.models import user, source, quiz, knowledge  # noqa: F401
+from app.models import user, source, quiz, knowledge, onboarding  # noqa: F401
 
-from app.api.v1 import auth, organizations, projects, sources, knowledge as knowledge_router, quiz as quiz_router, sessions as sessions_router, explore as explore_router
+from app.api.v1 import auth, organizations, projects, sources, knowledge as knowledge_router, quiz as quiz_router, sessions as sessions_router, explore as explore_router, onboarding as onboarding_router
 
 settings = get_settings()
 logger = logging.getLogger("icecream")
@@ -68,6 +68,7 @@ app.include_router(knowledge_router.router, prefix=prefix)
 app.include_router(quiz_router.router, prefix=prefix)
 app.include_router(sessions_router.router, prefix=prefix)
 app.include_router(explore_router.router, prefix=prefix)
+app.include_router(onboarding_router.router, prefix=prefix)
 
 
 # ─── Health ───────────────────────────────────────────────────────────────────

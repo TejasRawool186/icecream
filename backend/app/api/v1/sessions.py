@@ -281,11 +281,28 @@ async def complete_session(
     await db.commit()
     await db.refresh(session)
 
-    # Get quiz title
+    # Award XP and badges for quiz completion
     quiz_result = await db.execute(
         select(Quiz).where(Quiz.id == session.quiz_id)
     )
     quiz = quiz_result.scalar_one_or_none()
+
+    if quiz:
+        from app.services.xp import (
+            XP_QUIZ_COMPLETE, XP_SCORE_80_BONUS, XP_SCORE_100_BONUS,
+            award_xp, award_badge,
+        )
+        xp_earned = XP_QUIZ_COMPLETE
+        if score >= 80:
+            xp_earned += XP_SCORE_80_BONUS
+        if score >= 100:
+            xp_earned += XP_SCORE_100_BONUS
+        await award_xp(current_user.id, quiz.project_id, xp_earned, db)
+
+        # Badges
+        await award_badge(current_user.id, quiz.project_id, "FIRST_QUIZ", db)
+        if score >= 100:
+            await award_badge(current_user.id, quiz.project_id, "PERFECT_SCORE", db)
 
     return CompletionResponse(
         session_id=session.id,
