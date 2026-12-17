@@ -48,6 +48,11 @@ const nav = [
     icon: Code2,
   },
   {
+    label: "Setup Guide",
+    href: "/explore/setup",
+    icon: Settings,
+  },
+  {
     label: "Knowledge Search",
     href: "/explore/search",
     icon: Search,
@@ -56,11 +61,6 @@ const nav = [
     label: "My Journey",
     href: "/journey",
     icon: Map,
-  },
-  {
-    label: "Settings",
-    href: "/settings",
-    icon: Settings,
   },
 ];
 

@@ -536,3 +536,128 @@ export const sessions = {
     return request<LearningProgress>("/api/v1/users/me/learning-progress");
   },
 };
+
+// ─── Explore ────────────────────────────────────────────────────────────────
+
+export interface SourceSummary {
+  id: string;
+  source_type: string;
+  source_name: string;
+  status: string;
+  chunk_count: number;
+}
+
+export interface ProjectOverview {
+  project_id: string;
+  project_name: string;
+  description?: string;
+  organization_name?: string;
+  total_sources: number;
+  processed_sources: number;
+  total_chunks: number;
+  total_entities: number;
+  total_topics: number;
+  sources: SourceSummary[];
+}
+
+export interface ExploreEntity {
+  id: string;
+  name: string;
+  entity_type: string;
+  description?: string;
+  source_reference?: string;
+  confidence: number;
+}
+
+export interface ArchitectureComponent {
+  name: string;
+  entity_type: string;
+  source_reference?: string;
+  is_inferred: boolean;
+}
+
+export interface ArchitectureSection {
+  section: string;
+  components: ArchitectureComponent[];
+}
+
+export interface ArchitectureData {
+  project_id: string;
+  sections: ArchitectureSection[];
+  note: string;
+}
+
+export interface TechStackData {
+  project_id: string;
+  languages: ExploreEntity[];
+  frameworks: ExploreEntity[];
+  databases: ExploreEntity[];
+  tools: ExploreEntity[];
+  services: ExploreEntity[];
+  technologies: ExploreEntity[];
+  note: string;
+}
+
+export interface ApiEndpoint {
+  endpoint: string;
+  source_reference?: string;
+}
+
+export interface ApiExplorerData {
+  project_id: string;
+  endpoints: ApiEndpoint[];
+  total: number;
+  note: string;
+}
+
+export interface CodebaseData {
+  project_id: string;
+  repository_sources: SourceSummary[];
+  file_structure_chunks: Array<{
+    id: string;
+    content: string;
+    heading?: string;
+    source_reference?: string;
+  }>;
+  note: string;
+}
+
+export interface SetupSection {
+  heading: string;
+  chunks: Array<{
+    id: string;
+    content: string;
+    heading?: string;
+    source_reference?: string;
+  }>;
+}
+
+export interface SetupGuideData {
+  project_id: string;
+  sections: SetupSection[];
+  note: string;
+}
+
+export const explore = {
+  async overview(projectId: string): Promise<ProjectOverview> {
+    return request<ProjectOverview>(`/api/v1/projects/${projectId}/overview`);
+  },
+  async organization(projectId: string): Promise<Record<string, unknown>> {
+    return request(`/api/v1/projects/${projectId}/organization`);
+  },
+  async architecture(projectId: string): Promise<ArchitectureData> {
+    return request<ArchitectureData>(`/api/v1/projects/${projectId}/architecture`);
+  },
+  async techStack(projectId: string): Promise<TechStackData> {
+    return request<TechStackData>(`/api/v1/projects/${projectId}/tech-stack`);
+  },
+  async apiExplorer(projectId: string): Promise<ApiExplorerData> {
+    return request<ApiExplorerData>(`/api/v1/projects/${projectId}/api-explorer`);
+  },
+  async codebase(projectId: string): Promise<CodebaseData> {
+    return request<CodebaseData>(`/api/v1/projects/${projectId}/codebase`);
+  },
+  async setupGuide(projectId: string): Promise<SetupGuideData> {
+    return request<SetupGuideData>(`/api/v1/projects/${projectId}/setup-guide`);
+  },
+};
