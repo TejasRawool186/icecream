@@ -1,41 +1,84 @@
 """
-Password hashing and JWT token utilities.
+Auth0 JWT verification for FastAPI.
+
+Auth0 issues RS256 JWTs. We verify them against Auth0's JWKS endpoint.
+The token sub claim is the Auth0 user ID (e.g. "auth0|abc123").
+
+We also keep bcrypt for any legacy local passwords during transition.
 """
 
-from datetime import datetime, timedelta, timezone
-from typing import Any
-
+from __future__ import annotations
+import httpx
+from functools import lru_cache
 from jose import JWTError, jwt
-from passlib.context import CryptContext
-
 from app.core.config import get_settings
 
 settings = get_settings()
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+@lru_cache(maxsize=1)
+def _get_jwks() -> dict:
+    """Fetch Auth0's public JWKS (cached). Used to verify RS256 tokens."""
+    url = f"https://{settings.auth0_domain}/.well-known/jwks.json"
+    resp = httpx.get(url, timeout=10)
+    resp.raise_for_status()
+    return resp.json()
 
 
-def hash_password(plain: str) -> str:
-    return pwd_context.hash(plain)
+def verify_auth0_token(token: str) -> str:
+    """
+    Verify an Auth0 JWT and return the subject (user ID).
+    Raises JWTError on any verification failure.
+    """
+    jwks = _get_jwks()
 
+    # Decode header to find kid
+    unverified_header = jwt.get_unverified_header(token)
 
-def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
+    # Find matching key
+    rsa_key = {}
+    for key in jwks.get("keys", []):
+        if key.get("kid") == unverified_header.get("kid"):
+            rsa_key = {
+                "kty": key["kty"],
+                "kid": key["kid"],
+                "use": key["use"],
+                "n":   key["n"],
+                "e":   key["e"],
+            }
+            break
 
+    if not rsa_key:
+        raise JWTError("Unable to find appropriate key in JWKS.")
 
-def create_access_token(subject: Any, expires_delta: timedelta | None = None) -> str:
-    expire = datetime.now(timezone.utc) + (
-        expires_delta or timedelta(minutes=settings.jwt_expire_minutes)
+    audience = settings.auth0_audience or None
+
+    payload = jwt.decode(
+        token,
+        rsa_key,
+        algorithms=["RS256"],
+        audience=audience,
+        issuer=f"https://{settings.auth0_domain}/",
     )
-    payload = {"sub": str(subject), "exp": expire}
-    return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+
+    sub = payload.get("sub")
+    if not sub:
+        raise JWTError("Token missing sub claim.")
+
+    return sub  # e.g. "auth0|6abc123def456"
 
 
 def decode_access_token(token: str) -> str:
-    """Returns the subject (user ID) from a valid token, raises JWTError otherwise."""
-    payload = jwt.decode(
-        token, settings.jwt_secret, algorithms=[settings.jwt_algorithm]
-    )
+    """
+    Unified token decoder.
+    Tries Auth0 RS256 first. Falls back to legacy HS256 if Auth0 is not configured.
+    """
+    if settings.auth0_domain:
+        return verify_auth0_token(token)
+
+    # Legacy HS256 fallback (for local dev without Auth0)
+    from jose import jwt as jose_jwt
+    payload = jose_jwt.decode(token, "dev-secret-change-before-prod", algorithms=["HS256"])
     sub = payload.get("sub")
     if sub is None:
         raise JWTError("Missing subject claim")

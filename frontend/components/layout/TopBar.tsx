@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, ChevronDown, LogOut, User } from "lucide-react";
 import { getInitials } from "@/lib/utils";
-import { auth } from "@/lib/api";
 
 interface TopBarProps {
   userName?: string;
@@ -16,8 +15,10 @@ export function TopBar({ userName = "Learner", orgName }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = async () => {
-    await auth.logout();
-    router.push("/login");
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("icecream_token");
+    }
+    window.location.href = "/auth/logout";
   };
 
   return (

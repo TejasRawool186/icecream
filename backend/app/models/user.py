@@ -1,5 +1,8 @@
 """
 User, Organization, and membership models.
+
+auth0_id stores the Auth0 sub claim (e.g. "auth0|6abc123def456").
+password_hash is kept nullable for any legacy local accounts.
 """
 
 import uuid
@@ -21,15 +24,18 @@ class User(Base):
     id: Mapped[str] = mapped_column(
         String, primary_key=True, default=lambda: str(uuid.uuid4())
     )
+    # Auth0 subject identifier — unique per user
+    auth0_id: Mapped[str | None] = mapped_column(String(255), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
-    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    # Kept nullable — only used for legacy local accounts
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    picture: Mapped[str | None] = mapped_column(String(1000))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, onupdate=_now
     )
 
-    # Relationships
     org_memberships: Mapped[list["OrganizationMember"]] = relationship(
         back_populates="user"
     )
@@ -49,9 +55,7 @@ class Organization(Base):
     website: Mapped[str | None] = mapped_column(String(500))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
-    members: Mapped[list["OrganizationMember"]] = relationship(
-        back_populates="organization"
-    )
+    members: Mapped[list["OrganizationMember"]] = relationship(back_populates="organization")
     projects: Mapped[list["Project"]] = relationship(back_populates="organization")
 
 

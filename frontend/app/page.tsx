@@ -16,15 +16,15 @@ export default function HomePage() {
           ICECREAM
         </div>
         <div className="flex items-center gap-6">
-          <Link
-            href="/login"
+          <a
+            href="/auth/login"
             className="text-arctic font-body font-medium hover:text-sky transition-colors"
           >
             Login
-          </Link>
-          <Link href="/signup" className="btn-ice-pill">
+          </a>
+          <a href="/auth/login?screen_hint=signup" className="btn-ice-pill">
             Get Started
-          </Link>
+          </a>
         </div>
       </nav>
 
@@ -42,15 +42,15 @@ export default function HomePage() {
               onboard faster than ever.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link href="/signup" className="btn-ice-pill text-lg px-8 py-3">
+              <a href="/auth/login?screen_hint=signup" className="btn-ice-pill text-lg px-8 py-3 inline-flex items-center gap-2">
                 Start Learning <ArrowRight className="w-5 h-5" />
-              </Link>
-              <Link
-                href="/about"
+              </a>
+              <a
+                href="/auth/login"
                 className="inline-flex items-center gap-2 px-8 py-3 rounded-full border-2 border-arctic text-arctic font-heading font-semibold hover:bg-arctic/5 transition-colors"
               >
-                Learn More
-              </Link>
+                Sign In
+              </a>
             </div>
 
             {/* Feature highlights */}

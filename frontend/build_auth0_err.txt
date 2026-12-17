@@ -1,0 +1,41 @@
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (286kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+ ⚠ Compiled with warnings
+
+./node_modules/@auth0/nextjs-auth0/dist/utils/dpopUtils.js
+Critical dependency: the request of a dependency is an expression
+
+Import trace for requested module:
+./node_modules/@auth0/nextjs-auth0/dist/utils/dpopUtils.js
+./node_modules/@auth0/nextjs-auth0/dist/server/auth-client.js
+./node_modules/@auth0/nextjs-auth0/dist/server/client.js
+./node_modules/@auth0/nextjs-auth0/dist/server/index.js
+./lib/auth0.ts
+
+./node_modules/jose/dist/webapi/lib/deflate.js
+A Node.js API is used (CompressionStream at line: 32) which is not supported in the Edge Runtime.
+Learn more: https://nextjs.org/docs/api-reference/edge-runtime
+
+Import trace for requested module:
+./node_modules/jose/dist/webapi/lib/deflate.js
+./node_modules/jose/dist/webapi/lib/jwe_encrypt.js
+./node_modules/jose/dist/webapi/jwt/encrypt.js
+./node_modules/jose/dist/webapi/index.js
+./node_modules/@auth0/nextjs-auth0/dist/utils/session-transfer-helpers.js
+./node_modules/@auth0/nextjs-auth0/dist/server/client.js
+./node_modules/@auth0/nextjs-auth0/dist/server/index.js
+./lib/auth0.ts
+
+./node_modules/jose/dist/webapi/lib/deflate.js
+A Node.js API is used (DecompressionStream at line: 35) which is not supported in the Edge Runtime.
+Learn more: https://nextjs.org/docs/api-reference/edge-runtime
+
+Import trace for requested module:
+./node_modules/jose/dist/webapi/lib/deflate.js
+./node_modules/jose/dist/webapi/lib/jwe_encrypt.js
+./node_modules/jose/dist/webapi/jwt/encrypt.js
+./node_modules/jose/dist/webapi/index.js
+./node_modules/@auth0/nextjs-auth0/dist/utils/session-transfer-helpers.js
+./node_modules/@auth0/nextjs-auth0/dist/server/client.js
+./node_modules/@auth0/nextjs-auth0/dist/server/index.js
+./lib/auth0.ts
+

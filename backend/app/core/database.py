@@ -1,6 +1,6 @@
 """
-Database engine, session factory, and base model for ICECREAM.
-Uses SQLite + aiosqlite via SQLAlchemy async.
+Database engine and session factory.
+Supports both SQLite (dev fallback) and PostgreSQL (Supabase).
 """
 
 import os
@@ -15,14 +15,17 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
-# Ensure data directory exists
-os.makedirs("data", exist_ok=True)
+# Build engine kwargs — SQLite needs check_same_thread, Postgres does not
+_is_sqlite = settings.database_url.startswith("sqlite")
 
-engine = create_async_engine(
-    settings.database_url,
-    echo=settings.app_env == "development",
-    connect_args={"check_same_thread": False},
-)
+_engine_kwargs: dict = {
+    "echo": settings.app_env == "development",
+}
+if _is_sqlite:
+    os.makedirs("data", exist_ok=True)
+    _engine_kwargs["connect_args"] = {"check_same_thread": False}
+
+engine = create_async_engine(settings.database_url, **_engine_kwargs)
 
 SessionLocal = async_sessionmaker(
     bind=engine,
@@ -36,7 +39,6 @@ class Base(DeclarativeBase):
 
 
 async def get_db() -> AsyncSession:  # type: ignore[misc]
-    """FastAPI dependency — yields an async database session."""
     async with SessionLocal() as session:
         try:
             yield session
@@ -45,6 +47,6 @@ async def get_db() -> AsyncSession:  # type: ignore[misc]
 
 
 async def init_db() -> None:
-    """Create all tables on startup (dev/test). Use Alembic for production."""
+    """Create all tables. Use Alembic migrations in production."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

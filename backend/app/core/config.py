@@ -1,6 +1,5 @@
 """
 Application configuration loaded from environment variables.
-Never commit real secrets — use .env or environment variables.
 """
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -18,17 +17,20 @@ class Settings(BaseSettings):
     app_env: str = "development"
     api_prefix: str = "/api/v1"
 
-    # Database (SQLite for MVP)
+    # Database — Supabase PostgreSQL
     database_url: str = "sqlite+aiosqlite:///./data/icecream.db"
 
-    # JWT
-    jwt_secret: str = "CHANGE-THIS-IN-PRODUCTION"
-    jwt_algorithm: str = "HS256"
-    jwt_expire_minutes: int = 60 * 24 * 7  # 7 days
+    # Auth0 JWT verification
+    auth0_domain: str = ""
+    auth0_audience: str = ""
 
-    # AWS
+    # Supabase Storage
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
+
+    # AWS (kept for fallback)
     aws_region: str = "ap-south-1"
-    aws_s3_bucket: str = "icecream-dev-bucket"
+    aws_s3_bucket: str = ""
     aws_access_key_id: str = ""
     aws_secret_access_key: str = ""
 

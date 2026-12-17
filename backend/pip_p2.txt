@@ -1,0 +1,20 @@
+Collecting asyncpg
+  Using cached asyncpg-0.32.0-cp312-cp312-win_amd64.whl.metadata (4.5 kB)
+Requirement already satisfied: httpx in d:\icecream\backend\venv\lib\site-packages (0.29.0)
+Requirement already satisfied: python-jose[cryptography] in d:\icecream\backend\venv\lib\site-packages (3.5.0)
+Requirement already satisfied: ecdsa!=0.15 in d:\icecream\backend\venv\lib\site-packages (from python-jose[cryptography]) (0.19.2)
+Requirement already satisfied: rsa!=4.1.1,!=4.4,<5.0,>=4.0 in d:\icecream\backend\venv\lib\site-packages (from python-jose[cryptography]) (4.9.1)
+Requirement already satisfied: pyasn1>=0.5.0 in d:\icecream\backend\venv\lib\site-packages (from python-jose[cryptography]) (0.6.5)
+Requirement already satisfied: cryptography>=3.4.0 in d:\icecream\backend\venv\lib\site-packages (from python-jose[cryptography]) (51.0.1)
+Requirement already satisfied: anyio in d:\icecream\backend\venv\lib\site-packages (from httpx) (4.16.0)
+Requirement already satisfied: certifi in d:\icecream\backend\venv\lib\site-packages (from httpx) (2026.11.20)
+Requirement already satisfied: httpcore==1.* in d:\icecream\backend\venv\lib\site-packages (from httpx) (1.0.9)
+Requirement already satisfied: idna in d:\icecream\backend\venv\lib\site-packages (from httpx) (3.21)
+Requirement already satisfied: h11>=0.16 in d:\icecream\backend\venv\lib\site-packages (from httpcore==1.*->httpx) (0.16.0)
+Requirement already satisfied: cffi>=2.0.0 in d:\icecream\backend\venv\lib\site-packages (from cryptography>=3.4.0->python-jose[cryptography]) (2.1.1)
+Requirement already satisfied: six>=1.9.0 in d:\icecream\backend\venv\lib\site-packages (from ecdsa!=0.15->python-jose[cryptography]) (1.17.0)
+Requirement already satisfied: typing_extensions>=4.16.0 in d:\icecream\backend\venv\lib\site-packages (from anyio->httpx) (4.16.0)
+Requirement already satisfied: pycparser in d:\icecream\backend\venv\lib\site-packages (from cffi>=2.0.0->cryptography>=3.4.0->python-jose[cryptography]) (3.12)
+Using cached asyncpg-0.32.0-cp312-cp312-win_amd64.whl (626 kB)
+Installing collected packages: asyncpg
+Successfully installed asyncpg-0.32.0
