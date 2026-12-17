@@ -440,3 +440,99 @@ export const quizzes = {
     return request<QuizDetail>(`/api/v1/quizzes/${quizId}`);
   },
 };
+
+// ─── Sessions ───────────────────────────────────────────────────────────────
+
+export interface StartSessionResponse {
+  session_id: string;
+  quiz_id: string;
+  quiz_title: string;
+  total_questions: number;
+  status: string;
+  started_at: string;
+}
+
+export interface AnswerFeedback {
+  question_id: string;
+  activity_type: string;
+  question_text: string;
+  submitted_answer: string;
+  correct_answer: string;
+  is_correct: boolean;
+  explanation: string;
+  source_reference: string;
+  evaluation_details?: Record<string, unknown>;
+}
+
+export interface SessionDetail {
+  session_id: string;
+  quiz_id: string;
+  quiz_title: string;
+  status: "in_progress" | "completed";
+  score: number | null;
+  total_questions: number;
+  answered_questions: number;
+  started_at: string;
+  completed_at: string | null;
+  responses: AnswerFeedback[];
+}
+
+export interface CompletionResult {
+  session_id: string;
+  quiz_title: string;
+  status: string;
+  score: number;
+  total_questions: number;
+  correct_answers: number;
+  incorrect_answers: number;
+  completed_at: string;
+}
+
+export interface LearningProgress {
+  total_sessions: number;
+  completed_sessions: number;
+  average_score: number;
+  total_questions_answered: number;
+  correct_answers: number;
+  recent_sessions: Array<{
+    session_id: string;
+    quiz_title: string;
+    status: string;
+    score: number | null;
+    started_at: string;
+  }>;
+}
+
+export const sessions = {
+  async start(quizId: string): Promise<StartSessionResponse> {
+    return request<StartSessionResponse>(`/api/v1/quizzes/${quizId}/sessions`, {
+      method: "POST",
+    });
+  },
+
+  async submitAnswer(
+    sessionId: string,
+    questionId: string,
+    answer: string
+  ): Promise<AnswerFeedback> {
+    return request<AnswerFeedback>(`/api/v1/sessions/${sessionId}/answers`, {
+      method: "POST",
+      body: { question_id: questionId, submitted_answer: answer },
+    });
+  },
+
+  async complete(sessionId: string): Promise<CompletionResult> {
+    return request<CompletionResult>(
+      `/api/v1/sessions/${sessionId}/complete`,
+      { method: "POST" }
+    );
+  },
+
+  async get(sessionId: string): Promise<SessionDetail> {
+    return request<SessionDetail>(`/api/v1/sessions/${sessionId}`);
+  },
+
+  async getProgress(): Promise<LearningProgress> {
+    return request<LearningProgress>("/api/v1/users/me/learning-progress");
+  },
+};
