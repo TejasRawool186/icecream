@@ -1,17 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useApp } from "@/lib/context";
 import { QuizGenerator } from "@/components/quiz/QuizGenerator";
 import { SessionPlayer } from "@/components/session/SessionPlayer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { QuizDetail } from "@/lib/api";
 
-// TODO Phase 6+: replace with real project context from auth store
-const DEMO_PROJECT_ID = "demo-project-id";
-
 type View = "configure" | "play";
 
 export default function LearnPage() {
+  const { projectId, loading } = useApp();
   const [view, setView] = useState<View>("configure");
   const [quiz, setQuiz] = useState<QuizDetail | null>(null);
 
@@ -24,6 +23,16 @@ export default function LearnPage() {
     setQuiz(null);
     setView("configure");
   };
+
+  if (loading || !projectId) {
+    return (
+      <div className="max-w-2xl mx-auto space-y-4">
+        {[1, 2].map((i) => (
+          <div key={i} className="h-24 rounded-lg bg-ice/40 animate-pulse" aria-hidden="true" />
+        ))}
+      </div>
+    );
+  }
 
   if (view === "play" && quiz) {
     return (
@@ -49,10 +58,7 @@ export default function LearnPage() {
           <CardTitle>Configure Quiz</CardTitle>
         </CardHeader>
         <CardContent>
-          <QuizGenerator
-            projectId={DEMO_PROJECT_ID}
-            onGenerated={handleGenerated}
-          />
+          <QuizGenerator projectId={projectId} onGenerated={handleGenerated} />
         </CardContent>
       </Card>
     </div>

@@ -1,26 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useApp } from "@/lib/context";
 import { explore, ApiError } from "@/lib/api";
 import { ExploreShell } from "@/components/explore/ExploreShell";
 import { EmptyExplore } from "@/components/explore/EmptyExplore";
 import { EntityChip } from "@/components/explore/EntityChip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const DEMO_PROJECT_ID = "demo-project-id";
-
 export default function OrganizationPage() {
+  const { projectId, loading: ctxLoading } = useApp();
   const [data, setData] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!projectId) return;
     explore
-      .organization(DEMO_PROJECT_ID)
+      .organization(projectId)
       .then(setData)
       .catch((e) => setError(e instanceof ApiError ? e.detail : "Failed to load."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [projectId]);
 
   const roles = (data?.roles_found as Array<Record<string, unknown>>) ?? [];
   const domain = (data?.business_domain as string[]) ?? [];
@@ -30,10 +31,9 @@ export default function OrganizationPage() {
       title="Organization"
       description="Organization information extracted from your project sources."
       note={data?.note as string}
-      loading={loading}
+      loading={ctxLoading || loading}
     >
       {error && <p role="alert" className="text-berry text-sm">{error}</p>}
-
       {!loading && !error && (
         <div className="space-y-6">
           <Card variant="flat">
