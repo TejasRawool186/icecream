@@ -1,0 +1,22 @@
+=== Generator tests ===
+  OK   — MCQ [multiple_choice]: 'Based on the following description, which framework is being'
+  OK   — True/False [true_false]: 'The backend is implemented using FastAPI, a modern Python we'
+  OK   — Fill Blank [fill_blank]: 'The backend is implemented using ______, a modern Python web'
+  OK   — Single Word [single_word]: 'Which framework does this section describe?'
+  OK   — Short Answer [short_answer]: 'Explain the purpose and responsibility of Backend Architectu'
+  OK   — Yes/No [yes_no]: 'Does this section describe React?'
+  SKIP (None returned) — Odd One Out
+  OK   — Guess the Answer [guess_the_answer]: 'Guess the framework from these progressive hints:\n\nHint 1: I'
+
+=== Validator tests ===
+  OK   — Valid question passes validation
+  OK   — Missing source_ref caught
+  OK   — Correct answer not in options caught
+  OK   — Fill blank missing placeholder caught
+
+=== Duplicate detector tests ===
+  OK   — Duplicate detection working correctly
+
+========================================
+Results: 12 passed, 0 failed
+All Phase 4 unit tests PASSED!

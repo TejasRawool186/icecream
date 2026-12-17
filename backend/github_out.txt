@@ -1,0 +1,5 @@
+OK: 'https://github.com/owner/repo' -> ('owner', 'repo')
+OK: 'https://github.com/owner/repo.git' -> ('owner', 'repo')
+OK: 'https://github.com/owner/repo/' -> ('owner', 'repo')
+OK gitlab blocked: Not a GitHub URL: 'https://gitlab.com/owner/repo'
+GitHub URL parsing OK

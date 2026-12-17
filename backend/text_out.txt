@@ -1,0 +1,8 @@
+Markdown parser OK — 4 blocks
+  heading='Introduction' text='Introduction'
+  heading='Introduction' text='FastAPI is a modern web framework.'
+  heading='Installation' text='Installation'
+  heading='Installation' text='Run pip install fastapi.'
+Text parser OK — 3 blocks
+DOCX error path OK: DOCX extraction failed: File is not a zip file
+All text parsers OK

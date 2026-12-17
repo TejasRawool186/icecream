@@ -1,0 +1,9 @@
+Explore router: 7 routes
+  GET /projects/{project_id}/overview
+  GET /projects/{project_id}/organization
+  GET /projects/{project_id}/architecture
+  GET /projects/{project_id}/tech-stack
+  GET /projects/{project_id}/api-explorer
+  GET /projects/{project_id}/codebase
+  GET /projects/{project_id}/setup-guide
+Explore import OK

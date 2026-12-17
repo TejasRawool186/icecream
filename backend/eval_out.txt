@@ -1,0 +1,34 @@
+=== Evaluator unit tests ===
+
+  OK   MCQ correct: is_correct=True details=None
+  OK   MCQ wrong: is_correct=False details=None
+  OK   MCQ case-insensitive: is_correct=True details=None
+  OK   T/F correct True: is_correct=True details=None
+  OK   T/F correct False: is_correct=True details=None
+  OK   T/F wrong: is_correct=False details=None
+  OK   T/F case: is_correct=True details=None
+  OK   Fill blank correct: is_correct=True details=None
+  OK   Fill blank wrong: is_correct=False details=None
+  OK   Fill blank case: is_correct=True details=None
+  OK   Single word exact: is_correct=True details=None
+  OK   Single word prefix: is_correct=True details=None
+  OK   Single word wrong: is_correct=False details=None
+  OK   Single word short prefix skip: is_correct=False details=None
+  OK   Yes/No yes correct: is_correct=True details=None
+  OK   Yes/No no correct: is_correct=True details=None
+  OK   Yes/No wrong: is_correct=False details=None
+  OK   Yes/No case: is_correct=True details=None
+  OK   Odd one out correct: is_correct=True details=None
+  OK   Odd one out wrong: is_correct=False details=None
+  OK   Guess correct: is_correct=True details=None
+  OK   Guess wrong: is_correct=False details=None
+  OK   Guess case: is_correct=True details=None
+  OK   Short answer good: is_correct=True details={'auto_graded': True, 'keywords_found': ['FastAPI', 'Python', 'backend', 'async'], 'keywords_missing': [], 'keywords_required': 2, 'keywords_total': 4, 'score_fraction': '4/4'}
+  OK   Short answer bad: is_correct=False details={'auto_graded': True, 'keywords_found': [], 'keywords_missing': ['FastAPI', 'Python', 'backend', 'async'], 'keywords_required': 2, 'keywords_total': 4, 'score_fraction': '0/4'}
+  OK   Short answer no rubric: auto_graded=False
+  OK   Empty answer: is_correct=False details={'reason': 'Empty answer submitted.'}
+  OK   Whitespace answer: is_correct=False details={'reason': 'Empty answer submitted.'}
+
+========================================
+Results: 28 passed, 0 failed
+All evaluator tests PASSED!

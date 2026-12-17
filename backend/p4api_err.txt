@@ -1,0 +1,41 @@
+Traceback (most recent call last):
+  File "D:\Icecream\backend\test_phase4_api.py", line 22, in req
+    with urllib.request.urlopen(rq) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Tejas Rawool\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Tejas Rawool\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Tejas Rawool\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Tejas Rawool\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Tejas Rawool\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "C:\Users\Tejas Rawool\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 422: Unprocessable Entity
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Icecream\backend\test_phase4_api.py", line 142, in <module>
+    req(f"/api/v1/projects/{proj2['id']}/quizzes/generate", "POST", {"title": "t", "question_count": 5}, tok)
+  File "D:\Icecream\backend\test_phase4_api.py", line 26, in req
+    raise Exception(f"HTTP {e.code}: {body}") from e
+Exception: HTTP 422: {'detail': 'Could not generate any questions. Make sure the project has processed sources with extracted content.'}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Icecream\backend\test_phase4_api.py", line 147, in <module>
+    print(f"  OK   Empty project \u2192 422")
+  File "C:\Users\Tejas Rawool\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 21: character maps to <undefined>

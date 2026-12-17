@@ -1,0 +1,2 @@
+Error path OK: PDF extraction failed: No /Root object! - Is this really a PDF?
+PDF parser import and error path OK

@@ -1,0 +1,36 @@
+=== Phase 5 Live Session API Test ===
+
+  OK   Setup: auth + org + project
+  Waiting for ingestion.. done
+  OK   Ingestion done
+  OK   Quiz generated: 5 questions
+  OK   Session started: fe4b0129...
+  OK   Session has total_questions
+
+  Submitting answers...
+    Q1 [fill_blank]: CORRECT
+    Q2 [true_false]: CORRECT
+    Q3 [single_word]: CORRECT
+    Q4 [yes_no]: wrong
+    Q5 [multiple_choice]: wrong
+  OK   All answers submitted
+  OK   Double-answer blocked: 400
+  OK   Get session: 5 answered
+  OK   Session completed: score=60.0%
+  OK   Score is 0-100
+  OK   Correct + incorrect adds up
+  OK   Double-complete blocked: 400
+  OK   Completed session has score
+  OK   Completed session status
+  OK   Responses returned
+  OK   Every response has source_reference
+  OK   Progress: 1 sessions
+  OK   Progress: 1 completed
+  OK   Average score present
+  OK   Recent sessions listed
+  OK   Auth required: 401
+  OK   Cross-user blocked: 403
+
+=============================================
+Results: 22 passed, 0 failed
+Phase 5 ALL TESTS PASSED!

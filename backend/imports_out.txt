@@ -1,0 +1,10 @@
+OK: pdfplumber
+OK: docx
+OK: markdown_it
+OK: httpx
+OK: bs4
+OK: trafilatura
+OK: lxml
+OK: github
+OK: boto3
+OK: rank_bm25

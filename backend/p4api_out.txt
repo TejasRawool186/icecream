@@ -1,0 +1,17 @@
+=== Phase 4 Live API Test ===
+
+  OK   Auth: register + login
+  OK   Project created: f3802665...
+  OK   URL source created (pending)
+  Waiting for ingestion.. done: done
+  OK   Ingestion completed (status=done)
+  OK   Entities extracted: 27
+  OK   Chunks extracted: 20
+  OK   Search works: 5 results for 'FastAPI'
+  OK   Quiz generated: 8 questions
+  OK   All questions have source_reference (missing: 0)
+  OK   Activity types present: ['fill_blank', 'multiple_choice', 'short_answer', 'single_word', 'true_false', 'yes_no']
+  OK   All questions have explanation (missing: 0)
+  OK   Quiz list: 1 quiz(zes)
+  OK   Get quiz by ID: 8 questions
+  OK   Auth required: 401
