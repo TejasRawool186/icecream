@@ -17,18 +17,19 @@ class Settings(BaseSettings):
     app_env: str = "development"
     api_prefix: str = "/api/v1"
 
-    # Database — Supabase PostgreSQL
+    # Database
     database_url: str = "sqlite+aiosqlite:///./data/icecream.db"
 
-    # Auth0 JWT verification
-    auth0_domain: str = ""
-    auth0_audience: str = ""
+    # ── Clerk Authentication ──────────────────────────────────────────────────
+    # Set CLERK_SECRET_KEY and CLERK_JWKS_URL in .env
+    clerk_secret_key: str = ""
+    clerk_jwks_url: str = ""   # e.g. https://<your-clerk-frontend-api>/v1/jwks
 
-    # Supabase Storage
+    # ── Supabase Storage ──────────────────────────────────────────────────────
     supabase_url: str = ""
     supabase_service_role_key: str = ""
 
-    # AWS (kept for fallback)
+    # ── AWS (kept for fallback) ───────────────────────────────────────────────
     aws_region: str = "ap-south-1"
     aws_s3_bucket: str = ""
     aws_access_key_id: str = ""

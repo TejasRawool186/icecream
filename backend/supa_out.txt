@@ -1,4 +1,0 @@
-DATABASE_URL starts with: postgresql+asyncpg://postgres:Tejas%4091...
-AUTH0_DOMAIN: dev-uexmpdd8lnzvns0g.us.auth0.com
-SUPABASE_URL: https://miklbsvdnpoljmdcwsob.supabase.co
-DB error: [Errno 11001] getaddrinfo failed

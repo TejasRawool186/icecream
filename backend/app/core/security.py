@@ -1,10 +1,11 @@
 """
-Auth0 JWT verification for FastAPI.
+Clerk JWT verification for FastAPI.
 
-Auth0 issues RS256 JWTs. We verify them against Auth0's JWKS endpoint.
-The token sub claim is the Auth0 user ID (e.g. "auth0|abc123").
+Clerk issues RS256 JWTs. We verify them against Clerk's JWKS endpoint:
+  https://api.clerk.com/v1/jwks  (global)
+  or via the well-known endpoint on your Clerk frontend API domain.
 
-We also keep bcrypt for any legacy local passwords during transition.
+The token sub claim is the Clerk user ID (e.g. "user_2abc123").
 """
 
 from __future__ import annotations
@@ -18,18 +19,24 @@ settings = get_settings()
 
 @lru_cache(maxsize=1)
 def _get_jwks() -> dict:
-    """Fetch Auth0's public JWKS (cached). Used to verify RS256 tokens."""
-    url = f"https://{settings.auth0_domain}/.well-known/jwks.json"
+    """Fetch Clerk's public JWKS (cached). Used to verify RS256 tokens."""
+    if settings.clerk_jwks_url:
+        url = settings.clerk_jwks_url
+    else:
+        # Derive from publishable key: pk_live_xxx or pk_test_xxx
+        # Clerk JWKS is always at https://<frontend-api>/v1/jwks
+        # For development: https://clerk.dev.clerkapis.com/v1/jwks
+        url = "https://api.clerk.com/v1/jwks"
+
     resp = httpx.get(url, timeout=10)
     resp.raise_for_status()
     return resp.json()
 
 
-def verify_auth0_token(token: str) -> str:
+def verify_clerk_token(token: str) -> str:
     """
-    Verify an Auth0 JWT and return the subject (user ID).
+    Verify a Clerk JWT and return the subject (user ID).
     Raises JWTError on any verification failure.
-    Also rejects tokens where email_verified is false (OTP not completed).
     """
     jwks = _get_jwks()
 
@@ -41,49 +48,39 @@ def verify_auth0_token(token: str) -> str:
             rsa_key = {
                 "kty": key["kty"],
                 "kid": key["kid"],
-                "use": key["use"],
+                "use": key.get("use", "sig"),
                 "n":   key["n"],
                 "e":   key["e"],
             }
             break
 
     if not rsa_key:
-        raise JWTError("Unable to find appropriate key in JWKS.")
-
-    audience = settings.auth0_audience or None
+        raise JWTError("Unable to find appropriate key in Clerk JWKS.")
 
     payload = jwt.decode(
         token,
         rsa_key,
         algorithms=["RS256"],
-        audience=audience,
-        issuer=f"https://{settings.auth0_domain}/",
+        options={"verify_aud": False},  # Clerk tokens don't require audience claim
     )
 
     sub = payload.get("sub", "")
     if not sub:
         raise JWTError("Token missing sub claim.")
 
-    # Enforce email verification for email/password users.
-    # Google users (sub starts with "google-oauth2|") are always verified.
-    is_social = sub.startswith("google-oauth2|") or "|" in sub and not sub.startswith("auth0|")
-    if not is_social:
-        email_verified = payload.get("email_verified", False)
-        if not email_verified:
-            raise JWTError("Email not verified. Please complete OTP verification.")
-
-    return sub
+    return sub  # e.g. "user_2abc123def456"
 
 
 def decode_access_token(token: str) -> str:
     """
     Unified token decoder.
-    Tries Auth0 RS256 first. Falls back to legacy HS256 if Auth0 is not configured.
+    Uses Clerk RS256 verification when CLERK_JWKS_URL is configured.
+    Falls back to legacy HS256 for local dev without Clerk.
     """
-    if settings.auth0_domain:
-        return verify_auth0_token(token)
+    if settings.clerk_jwks_url or settings.clerk_secret_key:
+        return verify_clerk_token(token)
 
-    # Legacy HS256 fallback (for local dev without Auth0)
+    # Legacy HS256 fallback (local dev without any auth provider)
     from jose import jwt as jose_jwt
     payload = jose_jwt.decode(token, "dev-secret-change-before-prod", algorithms=["HS256"])
     sub = payload.get("sub")

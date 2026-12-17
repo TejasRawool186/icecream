@@ -21,10 +21,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-snow">
       <Sidebar />
-      <TopBar
-        userName={user?.name ?? "Learner"}
-        orgName={org?.name}
-      />
+      <TopBar orgName={org?.name} />
       <main className="ml-60 pt-14 min-h-screen">
         <div className="p-6">{children}</div>
       </main>

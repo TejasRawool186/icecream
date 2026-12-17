@@ -1,3 +1,0 @@
-Chunker OK — 2 chunks produced
-  [0] heading='Intro' page=1 words=60 ref='test_doc.pdf — p.1 — § Intro'
-  [1] heading='Routing' page=2 words=112 ref='test_doc.pdf — p.2 — § Routing'

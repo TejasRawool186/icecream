@@ -1,7 +1,0 @@
-OK blocked 'http://localhost/': SSRFError
-OK blocked 'http://127.0.0.1/': SSRFError
-OK blocked 'http://169.254.169.254/latest/meta-data/': SSRFError
-OK blocked 'http://192.168.1.1/': SSRFError
-OK blocked 'http://10.0.0.1/': SSRFError
-OK blocked ftp: Only HTTP/HTTPS URLs are allowed. Got: 'ftp'
-SSRF protection OK

@@ -1,15 +1,12 @@
 "use client";
 
 /**
- * AppContext — holds the Auth0 user, their org, and their project.
+ * AppContext — holds the Clerk user, their org, and their project.
  *
- * Auth0 handles login/logout/session via cookies (server-side).
- * We use the Auth0 access token to call the FastAPI backend.
- *
- * OTP flow:
- *   - With Identifier First + OTP, Auth0 blocks the callback until OTP is complete.
- *   - email_verified will be true by the time the user reaches any app page.
- *   - As a safety net, if email_verified is false we redirect to /verify-email.
+ * Clerk handles all auth (sign-in, sign-up, OTP, Google OAuth, session cookies).
+ * We use the Clerk session token to call the FastAPI backend.
+ * On first login, the backend auto-provisions the user row.
+ * If no org/project exists, we auto-create them here.
  */
 
 import {
@@ -20,7 +17,8 @@ import {
   useCallback,
   ReactNode,
 } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useAuth, useUser } from "@clerk/nextjs";
 import {
   organizations,
   projects,
@@ -30,11 +28,11 @@ import {
 } from "@/lib/api";
 
 export interface AuthUser {
-  sub: string;
+  id: string;
+  clerkId: string;
   name: string;
   email: string;
-  email_verified: boolean;
-  picture?: string;
+  imageUrl?: string;
 }
 
 interface AppContextValue {
@@ -43,7 +41,6 @@ interface AppContextValue {
   project: Project | null;
   projectId: string;
   loading: boolean;
-  accessToken: string;
   refresh: () => Promise<void>;
 }
 
@@ -53,7 +50,6 @@ const AppContext = createContext<AppContextValue>({
   project: null,
   projectId: "",
   loading: true,
-  accessToken: "",
   refresh: async () => {},
 });
 
@@ -61,101 +57,53 @@ export function useApp() {
   return useContext(AppContext);
 }
 
-// Paths that do not require authentication
-const PUBLIC_PATHS = [
-  "/",
-  "/login",
-  "/signup",
-  "/verify-email",
-  "/auth-error",
-];
-
-async function fetchAuth0Session(): Promise<{
-  user: AuthUser;
-  accessToken: string;
-} | null> {
-  try {
-    const [profileRes, tokenRes] = await Promise.all([
-      fetch("/auth/profile"),
-      fetch("/auth/access-token"),
-    ]);
-
-    if (!profileRes.ok) return null;
-
-    const profile = await profileRes.json();
-
-    // Access token may not be available if audience is misconfigured —
-    // fall back to empty string rather than failing entirely.
-    let accessToken = "";
-    if (tokenRes.ok) {
-      const tokenData = await tokenRes.json();
-      accessToken = tokenData.token ?? tokenData.access_token ?? "";
-    }
-
-    return {
-      user: {
-        sub: profile.sub ?? "",
-        name: profile.name ?? profile.nickname ?? profile.email ?? "User",
-        email: profile.email ?? "",
-        email_verified: profile.email_verified ?? false,
-        picture: profile.picture,
-      },
-      accessToken,
-    };
-  } catch {
-    return null;
-  }
-}
-
 export function AppProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const { isSignedIn, isLoaded, getToken } = useAuth();
+  const { user: clerkUser } = useUser();
+
   const [user, setUser] = useState<AuthUser | null>(null);
   const [org, setOrg] = useState<Organization | null>(null);
   const [project, setProject] = useState<Project | null>(null);
-  const [accessToken, setAccessToken] = useState("");
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const isPublic =
-      PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/auth/");
+    if (!isLoaded) return;
 
-    if (isPublic) {
+    if (!isSignedIn) {
+      router.push("/sign-in");
       setLoading(false);
       return;
     }
 
-    const session = await fetchAuth0Session();
-
-    if (!session) {
-      // No session — send to Auth0 login
-      router.push("/auth/login");
-      setLoading(false);
-      return;
+    // Get Clerk session token and store it for the API client
+    try {
+      const token = await getToken();
+      if (token && typeof window !== "undefined") {
+        localStorage.setItem("icecream_token", token);
+      }
+    } catch {
+      // token fetch failed — continue, API calls will fail with 401
     }
 
-    // Safety net: email/password users who somehow bypassed OTP
-    // Google users always have email_verified = true
-    if (!session.user.email_verified && !session.user.sub.startsWith("google-oauth2|")) {
-      router.push("/verify-email");
-      setLoading(false);
-      return;
-    }
-
-    setUser(session.user);
-    setAccessToken(session.accessToken);
-
-    // Persist token for API client (lib/api.ts reads from localStorage)
-    if (typeof window !== "undefined" && session.accessToken) {
-      localStorage.setItem("icecream_token", session.accessToken);
+    // Set user from Clerk
+    if (clerkUser) {
+      setUser({
+        id: clerkUser.id,
+        clerkId: clerkUser.id,
+        name: clerkUser.fullName ?? clerkUser.firstName ?? clerkUser.emailAddresses[0]?.emailAddress ?? "User",
+        email: clerkUser.primaryEmailAddress?.emailAddress ?? "",
+        imageUrl: clerkUser.imageUrl,
+      });
     }
 
     try {
       // Auto-create org+project on first login
       let orgList = await organizations.list();
       if (orgList.length === 0) {
+        const name = clerkUser?.fullName ?? clerkUser?.firstName ?? "My";
         const newOrg = await organizations.create({
-          name: `${session.user.name}'s Workspace`,
+          name: `${name}'s Workspace`,
         });
         orgList = [newOrg];
       }
@@ -173,13 +121,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setProject(projectList[0]);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        router.push("/auth/login");
+        router.push("/sign-in");
       }
-      // Other errors (network, 5xx) — leave loading false, user sees the page
     } finally {
       setLoading(false);
     }
-  }, [pathname, router]);
+  }, [isLoaded, isSignedIn, clerkUser, getToken, router]);
 
   useEffect(() => {
     load();
@@ -193,7 +140,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         project,
         projectId: project?.id ?? "",
         loading,
-        accessToken,
         refresh: load,
       }}
     >

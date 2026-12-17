@@ -1,10 +1,10 @@
 """
-FastAPI dependencies — Auth0 JWT verification + user upsert.
+FastAPI dependencies — Clerk JWT verification + user upsert.
 
 Flow:
   1. Extract Bearer token from Authorization header
-  2. Verify against Auth0 JWKS (RS256)
-  3. Look up local User row by auth0_id
+  2. Verify against Clerk JWKS (RS256)
+  3. Look up local User row by clerk_id (stored in auth0_id column)
   4. If not found, create it (first login auto-provision)
 """
 
@@ -26,7 +26,7 @@ async def get_current_user(
     db: AsyncSession = Depends(get_db),
 ) -> User:
     """
-    Verify the Auth0 JWT and return the local User row.
+    Verify the Clerk JWT and return the local User row.
     Auto-creates the user on first login.
     """
     credentials_exception = HTTPException(
@@ -36,39 +36,41 @@ async def get_current_user(
     )
 
     try:
-        auth0_id = decode_access_token(credentials.credentials)
-    except JWTError as exc:
-        # Distinguish unverified email from invalid token
-        if "not verified" in str(exc).lower() or "email" in str(exc).lower():
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Email not verified. Please complete OTP verification.",
-            )
+        # clerk_id is the sub claim e.g. "user_2abc123"
+        clerk_id = decode_access_token(credentials.credentials)
+    except JWTError:
         raise credentials_exception
 
-    # Look up by auth0_id
+    # Look up by clerk_id (stored in auth0_id for backwards compat)
     result = await db.execute(
-        select(User).where(User.auth0_id == auth0_id)
+        select(User).where(User.auth0_id == clerk_id)
     )
     user = result.scalar_one_or_none()
 
     if user is None:
         # First login — auto-provision local user row
-        # Extract email/name from the token if available
         try:
             from jose import jwt as jose_jwt
-            # Decode without verification just to read claims (already verified above)
             payload = jose_jwt.get_unverified_claims(credentials.credentials)
-            email = payload.get("email", f"{auth0_id}@auth0.user")
-            name = payload.get("name") or payload.get("nickname") or email.split("@")[0]
-            picture = payload.get("picture")
+            # Clerk puts email in different claims depending on session type
+            email = (
+                payload.get("email")
+                or f"{clerk_id}@clerk.user"
+            )
+            # Clerk may put name in various claims
+            name = (
+                payload.get("name")
+                or payload.get("first_name", "")
+                or email.split("@")[0]
+            )
+            picture = payload.get("image_url") or payload.get("picture")
         except Exception:
-            email = f"{auth0_id.replace('|', '_')}@auth0.user"
+            email = f"{clerk_id}@clerk.user"
             name = "User"
             picture = None
 
         user = User(
-            auth0_id=auth0_id,
+            auth0_id=clerk_id,  # reusing column for Clerk ID
             name=name,
             email=email,
             picture=picture,
@@ -81,7 +83,7 @@ async def get_current_user(
             await db.rollback()
             # Race condition — another request created it first
             result = await db.execute(
-                select(User).where(User.auth0_id == auth0_id)
+                select(User).where(User.auth0_id == clerk_id)
             )
             user = result.scalar_one_or_none()
             if user is None:
