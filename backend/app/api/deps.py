@@ -37,7 +37,13 @@ async def get_current_user(
 
     try:
         auth0_id = decode_access_token(credentials.credentials)
-    except JWTError:
+    except JWTError as exc:
+        # Distinguish unverified email from invalid token
+        if "not verified" in str(exc).lower() or "email" in str(exc).lower():
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Email not verified. Please complete OTP verification.",
+            )
         raise credentials_exception
 
     # Look up by auth0_id

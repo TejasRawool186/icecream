@@ -5,8 +5,11 @@
  *
  * Auth0 handles login/logout/session via cookies (server-side).
  * We use the Auth0 access token to call the FastAPI backend.
- * On first login, the backend auto-provisions the user row.
- * If no org/project exists, we auto-create them here.
+ *
+ * OTP flow:
+ *   - With Identifier First + OTP, Auth0 blocks the callback until OTP is complete.
+ *   - email_verified will be true by the time the user reaches any app page.
+ *   - As a safety net, if email_verified is false we redirect to /verify-email.
  */
 
 import {
@@ -30,6 +33,7 @@ export interface AuthUser {
   sub: string;
   name: string;
   email: string;
+  email_verified: boolean;
   picture?: string;
 }
 
@@ -57,29 +61,46 @@ export function useApp() {
   return useContext(AppContext);
 }
 
-const PUBLIC_PATHS = ["/", "/login", "/signup", "/auth/login", "/auth/logout", "/auth/callback"];
+// Paths that do not require authentication
+const PUBLIC_PATHS = [
+  "/",
+  "/login",
+  "/signup",
+  "/verify-email",
+  "/auth-error",
+];
 
-async function fetchAuth0Profile(): Promise<{ user: AuthUser; accessToken: string } | null> {
+async function fetchAuth0Session(): Promise<{
+  user: AuthUser;
+  accessToken: string;
+} | null> {
   try {
-    // Auth0 SDK exposes /auth/profile and /auth/access-token automatically
     const [profileRes, tokenRes] = await Promise.all([
       fetch("/auth/profile"),
       fetch("/auth/access-token"),
     ]);
 
-    if (!profileRes.ok || !tokenRes.ok) return null;
+    if (!profileRes.ok) return null;
 
     const profile = await profileRes.json();
-    const tokenData = await tokenRes.json();
+
+    // Access token may not be available if audience is misconfigured —
+    // fall back to empty string rather than failing entirely.
+    let accessToken = "";
+    if (tokenRes.ok) {
+      const tokenData = await tokenRes.json();
+      accessToken = tokenData.token ?? tokenData.access_token ?? "";
+    }
 
     return {
       user: {
-        sub: profile.sub,
-        name: profile.name ?? profile.email ?? "User",
+        sub: profile.sub ?? "",
+        name: profile.name ?? profile.nickname ?? profile.email ?? "User",
         email: profile.email ?? "",
+        email_verified: profile.email_verified ?? false,
         picture: profile.picture,
       },
-      accessToken: tokenData.token ?? tokenData.access_token ?? "",
+      accessToken,
     };
   } catch {
     return null;
@@ -96,40 +117,51 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith("/auth/"))) {
+    const isPublic =
+      PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/auth/");
+
+    if (isPublic) {
       setLoading(false);
       return;
     }
 
-    const auth = await fetchAuth0Profile();
-    if (!auth) {
-      // Not logged in — redirect to Auth0 login
+    const session = await fetchAuth0Session();
+
+    if (!session) {
+      // No session — send to Auth0 login
       router.push("/auth/login");
       setLoading(false);
       return;
     }
 
-    setUser(auth.user);
-    setAccessToken(auth.accessToken);
+    // Safety net: email/password users who somehow bypassed OTP
+    // Google users always have email_verified = true
+    if (!session.user.email_verified && !session.user.sub.startsWith("google-oauth2|")) {
+      router.push("/verify-email");
+      setLoading(false);
+      return;
+    }
 
-    // Store token so the API client can use it
-    if (typeof window !== "undefined" && auth.accessToken) {
-      localStorage.setItem("icecream_token", auth.accessToken);
+    setUser(session.user);
+    setAccessToken(session.accessToken);
+
+    // Persist token for API client (lib/api.ts reads from localStorage)
+    if (typeof window !== "undefined" && session.accessToken) {
+      localStorage.setItem("icecream_token", session.accessToken);
     }
 
     try {
-      // Load or create org
+      // Auto-create org+project on first login
       let orgList = await organizations.list();
       if (orgList.length === 0) {
         const newOrg = await organizations.create({
-          name: `${auth.user.name}'s Workspace`,
+          name: `${session.user.name}'s Workspace`,
         });
         orgList = [newOrg];
       }
       const currentOrg = orgList[0];
       setOrg(currentOrg);
 
-      // Load or create project
       let projectList = await projects.list();
       if (projectList.length === 0) {
         const newProject = await projects.create({
@@ -143,6 +175,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (err instanceof ApiError && err.status === 401) {
         router.push("/auth/login");
       }
+      // Other errors (network, 5xx) — leave loading false, user sees the page
     } finally {
       setLoading(false);
     }

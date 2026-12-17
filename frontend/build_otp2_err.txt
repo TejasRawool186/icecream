@@ -1,0 +1,38 @@
+ ⚠ Compiled with warnings
+
+./node_modules/@auth0/nextjs-auth0/dist/utils/dpopUtils.js
+Critical dependency: the request of a dependency is an expression
+
+Import trace for requested module:
+./node_modules/@auth0/nextjs-auth0/dist/utils/dpopUtils.js
+./node_modules/@auth0/nextjs-auth0/dist/server/auth-client.js
+./node_modules/@auth0/nextjs-auth0/dist/server/client.js
+./node_modules/@auth0/nextjs-auth0/dist/server/index.js
+./lib/auth0.ts
+./app/verify-email/page.tsx
+
+ ⚠ Compiled with warnings
+
+./node_modules/@auth0/nextjs-auth0/dist/utils/dpopUtils.js
+Critical dependency: the request of a dependency is an expression
+
+Import trace for requested module:
+./node_modules/@auth0/nextjs-auth0/dist/utils/dpopUtils.js
+./node_modules/@auth0/nextjs-auth0/dist/server/auth-client.js
+./node_modules/@auth0/nextjs-auth0/dist/server/client.js
+./node_modules/@auth0/nextjs-auth0/dist/server/index.js
+./lib/auth0.ts
+
+Failed to compile.
+
+./lib/auth0.ts:21:61
+Type error: Property 'request' does not exist on type 'OnCallbackContext'.
+
+[0m [90m 19 |[39m       })[33m;[39m[0m
+[0m [90m 20 |[39m       [36mreturn[39m [33mNextResponse[39m[33m.[39mredirect([0m
+[0m[31m[1m>[22m[39m[90m 21 |[39m         [36mnew[39m [33mURL[39m([32m`/auth-error?${params.toString()}`[39m[33m,[39m context[33m.[39mrequest[33m.[39murl)[0m
+[0m [90m    |[39m                                                             [31m[1m^[22m[39m[0m
+[0m [90m 22 |[39m       )[33m;[39m[0m
+[0m [90m 23 |[39m     }[0m
+[0m [90m 24 |[39m     [90m// Return undefined to proceed with the default callback behaviour.[39m[0m
+Static worker exited with code: 1 and signal: null

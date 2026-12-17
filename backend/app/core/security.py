@@ -29,13 +29,12 @@ def verify_auth0_token(token: str) -> str:
     """
     Verify an Auth0 JWT and return the subject (user ID).
     Raises JWTError on any verification failure.
+    Also rejects tokens where email_verified is false (OTP not completed).
     """
     jwks = _get_jwks()
 
-    # Decode header to find kid
     unverified_header = jwt.get_unverified_header(token)
 
-    # Find matching key
     rsa_key = {}
     for key in jwks.get("keys", []):
         if key.get("kid") == unverified_header.get("kid"):
@@ -61,11 +60,19 @@ def verify_auth0_token(token: str) -> str:
         issuer=f"https://{settings.auth0_domain}/",
     )
 
-    sub = payload.get("sub")
+    sub = payload.get("sub", "")
     if not sub:
         raise JWTError("Token missing sub claim.")
 
-    return sub  # e.g. "auth0|6abc123def456"
+    # Enforce email verification for email/password users.
+    # Google users (sub starts with "google-oauth2|") are always verified.
+    is_social = sub.startswith("google-oauth2|") or "|" in sub and not sub.startswith("auth0|")
+    if not is_social:
+        email_verified = payload.get("email_verified", False)
+        if not email_verified:
+            raise JWTError("Email not verified. Please complete OTP verification.")
+
+    return sub
 
 
 def decode_access_token(token: str) -> str:
