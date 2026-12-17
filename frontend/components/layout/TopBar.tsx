@@ -1,34 +1,46 @@
 "use client";
 
-import { Bell } from "lucide-react";
-import { UserButton, useUser } from "@clerk/nextjs";
+import { Menu } from "lucide-react";
+import { UserButton } from "@clerk/nextjs";
 
 interface TopBarProps {
   orgName?: string;
+  projectName?: string;
+  onMenuClick?: () => void;
 }
 
-export function TopBar({ orgName }: TopBarProps) {
-  const { user } = useUser();
-
+export function TopBar({ orgName, projectName, onMenuClick }: TopBarProps) {
   return (
-    <header className="fixed top-0 left-60 right-0 h-14 bg-surface-panel border-b border-border-ice flex items-center justify-between px-6 z-10">
-      {/* Org context */}
-      <div className="text-sm font-body text-text-secondary">
-        {orgName && (
-          <span className="font-semibold text-arctic">{orgName}</span>
+    <header className="fixed top-0 left-0 lg:left-60 right-0 h-14 bg-white/85 backdrop-blur-md border-b border-[#153D8A]/10 flex items-center justify-between px-4 sm:px-6 z-20">
+      <div className="flex items-center gap-3 min-w-0">
+        {onMenuClick && (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open navigation menu"
+            className="lg:hidden p-2 rounded-lg text-[#07194D] hover:bg-[#EDF7FC]"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
         )}
+        <div className="flex items-center gap-2 text-sm font-sans text-[#153D8A] truncate">
+          {orgName && (
+            <span className="font-semibold text-[#07194D] truncate">
+              {orgName}
+            </span>
+          )}
+          {orgName && projectName && (
+            <span className="text-[#64C8EF]" aria-hidden="true">
+              /
+            </span>
+          )}
+          {projectName && (
+            <span className="text-[#153D8A]/80 truncate">{projectName}</span>
+          )}
+        </div>
       </div>
 
-      {/* Right: notifications + Clerk UserButton */}
-      <div className="flex items-center gap-3">
-        <button
-          className="relative p-2 rounded-md text-text-muted hover:text-arctic hover:bg-ice/50 transition-colors"
-          aria-label="Notifications"
-        >
-          <Bell className="w-4 h-4" aria-hidden="true" />
-        </button>
-
-        {/* Clerk's built-in UserButton handles profile + sign out */}
+      <div className="flex items-center gap-3 shrink-0">
         <UserButton
           appearance={{
             elements: {

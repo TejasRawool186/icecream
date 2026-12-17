@@ -2,8 +2,11 @@
  * ICECREAM API client.
  *
  * All requests go to the FastAPI backend at NEXT_PUBLIC_API_URL.
- * The JWT token is stored in localStorage under "icecream_token".
+ * The JWT token is fetched fresh from Clerk before every request
+ * to avoid expiry issues (Clerk dev tokens expire every ~60s).
  */
+
+import { getFreshToken } from "@/lib/clerk-token";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -48,7 +51,17 @@ async function request<T>(
 ): Promise<T> {
   const { method = "GET", body, headers = {} } = options;
 
-  const token = getToken();
+  // Always try to get a fresh token from Clerk first,
+  // fall back to localStorage if Clerk isn't available
+  let token = await getFreshToken();
+  if (!token) {
+    token = getToken();
+  }
+  // Keep localStorage in sync
+  if (token) {
+    setToken(token);
+  }
+
   const requestHeaders: Record<string, string> = {
     "Content-Type": "application/json",
     ...headers,
@@ -191,7 +204,33 @@ export const projects = {
   async get(id: string): Promise<Project> {
     return request<Project>(`/api/v1/projects/${id}`);
   },
+
+  async dashboard(id: string): Promise<DashboardStats> {
+    return request<DashboardStats>(`/api/v1/projects/${id}/dashboard`);
+  },
 };
+
+export interface DashboardStats {
+  sources_total: number;
+  sources_done: number;
+  sources_processing: number;
+  sources_error: number;
+  chunks_total: number;
+  quizzes_completed: number;
+  xp_total: number;
+  level: number;
+  badges_count: number;
+  recent_sources: Array<{
+    id: string;
+    source_name: string;
+    source_type: Source["source_type"];
+    status: Source["status"];
+    stage: string;
+    progress_pct: number;
+    chunk_count: number;
+    created_at: string;
+  }>;
+}
 
 // ─── Sources ───────────────────────────────────────────────────────────────
 
@@ -202,6 +241,10 @@ export interface Source {
   source_name: string;
   source_url?: string;
   status: "pending" | "processing" | "done" | "error";
+  stage?: string;
+  progress_pct?: number;
+  stage_detail?: string;
+  chunk_count?: number;
   error_message?: string;
   created_at: string;
   updated_at: string;
@@ -218,6 +261,7 @@ export const sources = {
     project_id: string;
     file_name: string;
     file_type: string;
+    file_hash?: string;
   }): Promise<PresignedUploadResponse> {
     return request<PresignedUploadResponse>("/api/v1/sources/upload-url", {
       method: "POST",
@@ -260,6 +304,12 @@ export const sources = {
 
   async retry(sourceId: string): Promise<Source> {
     return request<Source>(`/api/v1/sources/${sourceId}/retry`, {
+      method: "POST",
+    });
+  },
+
+  async reprocess(sourceId: string): Promise<Source> {
+    return request<Source>(`/api/v1/sources/${sourceId}/reprocess`, {
       method: "POST",
     });
   },

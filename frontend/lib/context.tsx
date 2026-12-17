@@ -3,18 +3,19 @@
 /**
  * AppContext — holds the Clerk user, their org, and their project.
  *
- * Clerk handles all auth (sign-in, sign-up, OTP, Google OAuth, session cookies).
- * We use the Clerk session token to call the FastAPI backend.
- * On first login, the backend auto-provisions the user row.
- * If no org/project exists, we auto-create them here.
+ * Key design decisions:
+ * - Load runs ONCE after Clerk is ready (isLoaded + isSignedIn stable).
+ * - getToken is called inline — not in dependency array — to avoid re-runs
+ *   every time Clerk rotates the token reference.
+ * - setLoading(false) always runs in finally — no infinite skeleton.
  */
 
 import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
-  useCallback,
   ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
@@ -25,7 +26,9 @@ import {
   Organization,
   Project,
   ApiError,
+  setToken,
 } from "@/lib/api";
+import { registerGetToken } from "@/lib/clerk-token";
 
 export interface AuthUser {
   id: string;
@@ -41,7 +44,7 @@ interface AppContextValue {
   project: Project | null;
   projectId: string;
   loading: boolean;
-  refresh: () => Promise<void>;
+  refresh: () => void;
 }
 
 const AppContext = createContext<AppContextValue>({
@@ -50,7 +53,7 @@ const AppContext = createContext<AppContextValue>({
   project: null,
   projectId: "",
   loading: true,
-  refresh: async () => {},
+  refresh: () => {},
 });
 
 export function useApp() {
@@ -62,82 +65,135 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const { isSignedIn, isLoaded, getToken } = useAuth();
   const { user: clerkUser } = useUser();
 
+  // Register getToken globally so api.ts can get fresh tokens on every request
+  useEffect(() => {
+    if (isSignedIn && getToken) {
+      registerGetToken(getToken);
+    }
+  }, [isSignedIn, getToken]);
+
   const [user, setUser] = useState<AuthUser | null>(null);
   const [org, setOrg] = useState<Organization | null>(null);
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
+  // Prevent running load more than once per session
+  const hasLoaded = useRef(false);
+  // Allow manual refresh
+  const [refreshCount, setRefreshCount] = useState(0);
+
+  useEffect(() => {
+    // Only run when Clerk is ready AND either:
+    // - first load
+    // - manual refresh triggered
     if (!isLoaded) return;
+
+    // Don't re-run on token rotation — only on explicit refreshCount change
+    if (hasLoaded.current && refreshCount === 0) return;
 
     if (!isSignedIn) {
       setLoading(false);
+      hasLoaded.current = true;
       return;
     }
 
-    // Get Clerk session token and store it for the API client
-    try {
-      // getToken() without template returns the default session JWT
-      // This is enough for backend JWKS verification
-      const token = await getToken();
-      if (token && typeof window !== "undefined") {
-        localStorage.setItem("icecream_token", token);
+    let cancelled = false;
+
+    async function run() {
+      setLoading(true);
+
+      // Get token inline — NOT in dependency array
+      // This avoids re-running every time Clerk rotates the token
+      let token: string | null = null;
+      try {
+        token = await getToken();
+        if (token) {
+          // Store for api.ts to pick up
+          setToken(token);
+          localStorage.setItem("icecream_token", token);
+        }
+      } catch (err) {
+        console.error("[AppContext] getToken failed:", err);
+        if (!cancelled) setLoading(false);
+        hasLoaded.current = true;
+        return;
       }
-    } catch (err) {
-      console.error("Failed to get Clerk token:", err);
-      setLoading(false);
-      return;
-    }
 
-    // Set user from Clerk
-    if (clerkUser) {
-      setUser({
-        id: clerkUser.id,
-        clerkId: clerkUser.id,
-        name: clerkUser.fullName ?? clerkUser.firstName ?? clerkUser.emailAddresses[0]?.emailAddress ?? "User",
-        email: clerkUser.primaryEmailAddress?.emailAddress ?? "",
-        imageUrl: clerkUser.imageUrl,
-      });
-    }
+      if (!token) {
+        console.error("[AppContext] No token returned from Clerk");
+        if (!cancelled) setLoading(false);
+        hasLoaded.current = true;
+        return;
+      }
 
-    try {
-      // Auto-create org+project on first login
-      let orgList = await organizations.list();
-      if (orgList.length === 0) {
-        const name = clerkUser?.fullName ?? clerkUser?.firstName ?? "My";
-        const newOrg = await organizations.create({
-          name: `${name}'s Workspace`,
+      // Set user info
+      if (clerkUser && !cancelled) {
+        setUser({
+          id: clerkUser.id,
+          clerkId: clerkUser.id,
+          name:
+            clerkUser.fullName ??
+            clerkUser.firstName ??
+            clerkUser.emailAddresses[0]?.emailAddress ??
+            "User",
+          email: clerkUser.primaryEmailAddress?.emailAddress ?? "",
+          imageUrl: clerkUser.imageUrl,
         });
-        orgList = [newOrg];
       }
-      const currentOrg = orgList[0];
-      setOrg(currentOrg);
 
-      let projectList = await projects.list();
-      if (projectList.length === 0) {
-        const newProject = await projects.create({
-          organization_id: currentOrg.id,
-          name: "My First Project",
-        });
-        projectList = [newProject];
+      try {
+        // Auto-create org on first login
+        let orgList = await organizations.list();
+        if (cancelled) return;
+
+        if (orgList.length === 0) {
+          const name =
+            clerkUser?.fullName ?? clerkUser?.firstName ?? "My";
+          const newOrg = await organizations.create({
+            name: `${name}'s Workspace`,
+          });
+          orgList = [newOrg];
+        }
+        if (!cancelled) setOrg(orgList[0]);
+
+        // Auto-create project on first login
+        let projectList = await projects.list();
+        if (cancelled) return;
+
+        if (projectList.length === 0) {
+          const newProject = await projects.create({
+            organization_id: orgList[0].id,
+            name: "My First Project",
+          });
+          projectList = [newProject];
+        }
+        if (!cancelled) setProject(projectList[0]);
+      } catch (err) {
+        console.error("[AppContext] load error:", err);
+        if (err instanceof ApiError && err.status === 401) {
+          // Token was rejected — clear it and redirect
+          localStorage.removeItem("icecream_token");
+          if (!cancelled) router.push("/sign-in");
+        }
+        // Other errors (network, 5xx) — render page with empty state
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+          hasLoaded.current = true;
+        }
       }
-      setProject(projectList[0]);
-    } catch (err) {
-      console.error("AppContext load error:", err);
-      // Don't redirect on backend errors — show page with empty state
-      // Only redirect on auth failures
-      if (err instanceof ApiError && err.status === 401) {
-        router.push("/sign-in");
-      }
-    } finally {
-      // Always clear loading — prevents infinite skeleton
-      setLoading(false);
     }
-  }, [isLoaded, isSignedIn, clerkUser, getToken, router]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+    run();
+
+    return () => {
+      cancelled = true;
+    };
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoaded, isSignedIn, refreshCount]);
+  // NOTE: getToken and clerkUser intentionally NOT in deps —
+  // adding them causes re-runs on every token rotation (the flashing bug).
 
   return (
     <AppContext.Provider
@@ -147,7 +203,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         project,
         projectId: project?.id ?? "",
         loading,
-        refresh: load,
+        refresh: () => {
+          hasLoaded.current = false;
+          setRefreshCount((n) => n + 1);
+        },
       }}
     >
       {children}
