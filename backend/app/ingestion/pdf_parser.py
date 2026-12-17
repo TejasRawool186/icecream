@@ -26,12 +26,22 @@ def _table_to_text(table: list[list[str | None]]) -> str:
     return "\n".join(rows)
 
 
+def _clean_text(text: str) -> str:
+    """Normalize whitespace and de-hyphenate line breaks."""
+    import re
+    text = re.sub(r"(\w)-\s+(\w)", r"\1\2", text)
+    return " ".join(text.split()).strip()
+
+
 def parse_pdf(file_bytes: bytes, source_name: str) -> list[RawBlock]:
     """
     Parse a PDF from bytes.
     Returns a list of RawBlock objects, one per meaningful text segment.
-    Raises ValueError for password-protected or unreadable files.
+    Raises ValueError for invalid, password-protected, or unreadable files.
     """
+    if not file_bytes or not file_bytes.lstrip().startswith(b"%PDF-"):
+        raise ValueError("Invalid PDF file: missing %PDF- header.")
+
     blocks: list[RawBlock] = []
 
     try:
@@ -66,16 +76,17 @@ def parse_pdf(file_bytes: bytes, source_name: str) -> list[RawBlock]:
                     else:
                         if is_heading_line and line_buffer:
                             # Flush heading
-                            current_heading = " ".join(line_buffer).strip()
-                            blocks.append(
-                                RawBlock(current_heading, heading=current_heading, page_number=page_num)
-                            )
+                            current_heading = _clean_text(" ".join(line_buffer))
+                            if current_heading:
+                                blocks.append(
+                                    RawBlock(current_heading, heading=current_heading, page_number=page_num)
+                                )
                             line_buffer = []
                             is_heading_line = False
                         line_buffer.append(word["text"])
 
                 # Flush remaining regular text
-                text = " ".join(line_buffer).strip()
+                text = _clean_text(" ".join(line_buffer))
                 if text:
                     blocks.append(RawBlock(text, heading=current_heading, page_number=page_num))
 

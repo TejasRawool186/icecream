@@ -38,6 +38,11 @@ class Source(Base):
         Enum("pending", "processing", "done", "error", name="source_status"),
         default="pending",
     )
+    stage: Mapped[str] = mapped_column(String(40), default="queued")
+    progress_pct: Mapped[int] = mapped_column(Integer, default=0)
+    stage_detail: Mapped[str | None] = mapped_column(String(500))
+    file_hash: Mapped[str | None] = mapped_column(String(64), index=True)
+    chunk_count: Mapped[int] = mapped_column(Integer, default=0)
     error_message: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(
@@ -91,3 +96,23 @@ class KnowledgeChunk(Base):
     metadata_json: Mapped[str | None] = mapped_column(Text)
 
     document: Mapped[ExtractedDocument] = relationship(back_populates="chunks")
+
+
+class ChunkEmbedding(Base):
+    __tablename__ = "chunk_embeddings"
+
+    id: Mapped[str] = mapped_column(
+        String, primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    chunk_id: Mapped[str] = mapped_column(
+        String, ForeignKey("knowledge_chunks.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
+    project_id: Mapped[str] = mapped_column(
+        String, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    source_id: Mapped[str] = mapped_column(
+        String, ForeignKey("sources.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    dimensions: Mapped[int] = mapped_column(Integer, default=256)
+    vector_json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

@@ -129,3 +129,90 @@ async def get_project(
         status=project.status,
         created_at=project.created_at.isoformat(),
     )
+
+
+@router.get("/{project_id}/dashboard")
+async def get_project_dashboard(
+    project_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Return aggregated real-time stats for the project dashboard."""
+    import json
+    from sqlalchemy import func
+    from app.models.source import Source
+    from app.models.quiz import Quiz, LearningSession
+    from app.models.onboarding import UserXP
+
+    member = await db.execute(
+        select(ProjectMember).where(
+            ProjectMember.project_id == project_id,
+            ProjectMember.user_id == current_user.id,
+        )
+    )
+    if member.scalar_one_or_none() is None:
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    sources_rows = (
+        await db.execute(
+            select(Source)
+            .where(Source.project_id == project_id)
+            .order_by(Source.created_at.desc())
+        )
+    ).scalars().all()
+
+    sources_total = len(sources_rows)
+    sources_done = sum(1 for s in sources_rows if s.status == "done")
+    sources_processing = sum(1 for s in sources_rows if s.status in ("pending", "processing"))
+    sources_error = sum(1 for s in sources_rows if s.status == "error")
+    chunks_total = sum(getattr(s, "chunk_count", 0) or 0 for s in sources_rows)
+
+    quizzes_completed = (
+        await db.execute(
+            select(func.count(LearningSession.id))
+            .join(Quiz, LearningSession.quiz_id == Quiz.id)
+            .where(
+                Quiz.project_id == project_id,
+                LearningSession.user_id == current_user.id,
+                LearningSession.status == "completed",
+            )
+        )
+    ).scalar() or 0
+
+    xp_row = (
+        await db.execute(
+            select(UserXP).where(
+                UserXP.project_id == project_id,
+                UserXP.user_id == current_user.id,
+            )
+        )
+    ).scalar_one_or_none()
+
+    xp_total = xp_row.total_xp if xp_row else 0
+    badges = json.loads(xp_row.badges_json or "[]") if xp_row else []
+    level = max(1, (xp_total // 100) + 1)
+
+    return {
+        "sources_total": sources_total,
+        "sources_done": sources_done,
+        "sources_processing": sources_processing,
+        "sources_error": sources_error,
+        "chunks_total": chunks_total,
+        "quizzes_completed": quizzes_completed,
+        "xp_total": xp_total,
+        "level": level,
+        "badges_count": len(badges),
+        "recent_sources": [
+            {
+                "id": s.id,
+                "source_name": s.source_name,
+                "source_type": s.source_type,
+                "status": s.status,
+                "stage": getattr(s, "stage", None) or "queued",
+                "progress_pct": getattr(s, "progress_pct", 0) or 0,
+                "chunk_count": getattr(s, "chunk_count", 0) or 0,
+                "created_at": s.created_at.isoformat(),
+            }
+            for s in sources_rows[:5]
+        ],
+    }

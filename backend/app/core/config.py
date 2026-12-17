@@ -11,11 +11,14 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
+        extra="ignore",
     )
 
     # App
     app_env: str = "development"
     api_prefix: str = "/api/v1"
+    backend_base_url: str = "http://localhost:8000"
+    local_upload_secret: str = "dev-upload-secret-change-in-prod"
 
     # Database
     database_url: str = "sqlite+aiosqlite:///./data/icecream.db"

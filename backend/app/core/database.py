@@ -47,6 +47,23 @@ async def get_db() -> AsyncSession:  # type: ignore[misc]
 
 
 async def init_db() -> None:
-    """Create all tables. Use Alembic migrations in production."""
+    """Create all tables and apply idempotent column migrations for existing DBs."""
+    from sqlalchemy import text
+
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        if _is_sqlite:
+            rows = (await conn.execute(text("PRAGMA table_info(sources)"))).fetchall()
+            existing_cols = {r[1] for r in rows}
+            migrations = [
+                ("stage", "TEXT DEFAULT 'queued'"),
+                ("progress_pct", "INTEGER DEFAULT 0"),
+                ("stage_detail", "TEXT"),
+                ("file_hash", "TEXT"),
+                ("chunk_count", "INTEGER DEFAULT 0"),
+            ]
+            for col_name, col_def in migrations:
+                if col_name not in existing_cols:
+                    await conn.execute(
+                        text(f"ALTER TABLE sources ADD COLUMN {col_name} {col_def}")
+                    )

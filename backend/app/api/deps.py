@@ -38,7 +38,13 @@ async def get_current_user(
     try:
         # clerk_id is the sub claim e.g. "user_2abc123"
         clerk_id = decode_access_token(credentials.credentials)
-    except JWTError:
+    except JWTError as exc:
+        import logging
+        logging.getLogger("icecream").error(
+            "JWT decode failed: %s | token_prefix: %s",
+            str(exc),
+            credentials.credentials[:40] if credentials.credentials else "empty"
+        )
         raise credentials_exception
 
     # Look up by clerk_id (stored in auth0_id for backwards compat)

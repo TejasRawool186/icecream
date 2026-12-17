@@ -76,6 +76,7 @@ class UploadUrlRequest(BaseModel):
     project_id: str
     file_name: str
     file_type: str
+    file_hash: str | None = None
 
 
 class UploadUrlResponse(BaseModel):
@@ -105,9 +106,23 @@ class SourceResponse(BaseModel):
     source_name: str
     source_url: str | None
     status: str
+    stage: str
+    progress_pct: int
+    stage_detail: str | None
+    chunk_count: int
     error_message: str | None
     created_at: str
     updated_at: str
+
+
+class SourceStatusResponse(BaseModel):
+    id: str
+    status: str
+    stage: str
+    progress_pct: int
+    stage_detail: str | None
+    chunk_count: int
+    error_message: str | None
 
 
 def _to_response(source: Source) -> SourceResponse:
@@ -118,6 +133,10 @@ def _to_response(source: Source) -> SourceResponse:
         source_name=source.source_name,
         source_url=source.source_url,
         status=source.status,
+        stage=getattr(source, "stage", None) or "queued",
+        progress_pct=getattr(source, "progress_pct", 0) or 0,
+        stage_detail=getattr(source, "stage_detail", None),
+        chunk_count=getattr(source, "chunk_count", 0) or 0,
         error_message=source.error_message,
         created_at=source.created_at.isoformat(),
         updated_at=source.updated_at.isoformat(),
@@ -137,9 +156,25 @@ async def get_upload_url(
     project = await _get_project(payload.project_id, db)
     source_type = _source_type_from_filename(payload.file_name)
 
+    if payload.file_hash:
+        dup_result = await db.execute(
+            select(Source).where(
+                Source.project_id == payload.project_id,
+                Source.file_hash == payload.file_hash,
+                Source.status.in_(["pending", "processing", "done"]),
+            )
+        )
+        existing_dup = dup_result.scalar_one_or_none()
+        if existing_dup is not None:
+            raise HTTPException(
+                status_code=409,
+                detail=f"Duplicate file detected: '{existing_dup.source_name}' is already in this project.",
+            )
+
+    safe_name = payload.file_name.replace("/", "_").replace("\\", "_")
     storage_key = (
         f"orgs/{project.organization_id}/projects/{payload.project_id}"
-        f"/sources/{uuid.uuid4()}/{payload.file_name}"
+        f"/sources/{uuid.uuid4()}/{safe_name}"
     )
 
     source = Source(
@@ -148,7 +183,11 @@ async def get_upload_url(
         source_type=source_type,
         source_name=payload.file_name,
         storage_key=storage_key,
+        file_hash=payload.file_hash,
         status="pending",
+        stage="queued",
+        progress_pct=5,
+        stage_detail="Awaiting file upload",
     )
     db.add(source)
     await db.commit()
@@ -176,7 +215,14 @@ async def complete_upload(
         raise HTTPException(status_code=404, detail="Source not found.")
 
     await _require_project_member(source.project_id, current_user.id, db)
-    background_tasks.add_task(run_ingestion, source.id, db)
+    source.status = "pending"
+    source.stage = "queued"
+    source.progress_pct = 10
+    source.stage_detail = "Queued for ingestion"
+    source.error_message = None
+    await db.commit()
+    await db.refresh(source)
+    background_tasks.add_task(run_ingestion, source.id)
     return _to_response(source)
 
 
@@ -217,7 +263,7 @@ async def add_url_source(
     await db.commit()
     await db.refresh(source)
 
-    background_tasks.add_task(run_ingestion, source.id, db)
+    background_tasks.add_task(run_ingestion, source.id)
     return _to_response(source)
 
 
@@ -253,24 +299,50 @@ async def add_github_source(
     await db.commit()
     await db.refresh(source)
 
-    background_tasks.add_task(run_ingestion, source.id, db)
+    background_tasks.add_task(run_ingestion, source.id)
     return _to_response(source)
 
 
 @router.get("", response_model=list[SourceResponse])
 async def list_sources(
     project_id: str = Query(...),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """List all sources for a project."""
+    """List sources for a project (paginated)."""
     await _require_project_member(project_id, current_user.id, db)
     result = await db.execute(
         select(Source)
         .where(Source.project_id == project_id)
         .order_by(Source.created_at.desc())
+        .offset(offset)
+        .limit(limit)
     )
     return [_to_response(s) for s in result.scalars().all()]
+
+
+@router.get("/{source_id}/status", response_model=SourceStatusResponse)
+async def get_source_status(
+    source_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    result = await db.execute(select(Source).where(Source.id == source_id))
+    source = result.scalar_one_or_none()
+    if source is None:
+        raise HTTPException(status_code=404, detail="Source not found.")
+    await _require_project_member(source.project_id, current_user.id, db)
+    return SourceStatusResponse(
+        id=source.id,
+        status=source.status,
+        stage=source.stage,
+        progress_pct=source.progress_pct,
+        stage_detail=source.stage_detail,
+        chunk_count=source.chunk_count,
+        error_message=source.error_message,
+    )
 
 
 @router.get("/{source_id}", response_model=SourceResponse)
@@ -300,7 +372,38 @@ async def process_source(
     if source is None:
         raise HTTPException(status_code=404, detail="Source not found.")
     await _require_project_member(source.project_id, current_user.id, db)
-    background_tasks.add_task(run_ingestion, source.id, db)
+    source.status = "pending"
+    source.stage = "queued"
+    source.progress_pct = 5
+    source.stage_detail = "Queued for processing"
+    source.error_message = None
+    await db.commit()
+    await db.refresh(source)
+    background_tasks.add_task(run_ingestion, source.id)
+    return _to_response(source)
+
+
+@router.post("/{source_id}/reprocess", response_model=SourceResponse)
+async def reprocess_source(
+    source_id: str,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Re-run ingestion for any source."""
+    result = await db.execute(select(Source).where(Source.id == source_id))
+    source = result.scalar_one_or_none()
+    if source is None:
+        raise HTTPException(status_code=404, detail="Source not found.")
+    await _require_project_member(source.project_id, current_user.id, db)
+    source.status = "pending"
+    source.stage = "queued"
+    source.progress_pct = 5
+    source.stage_detail = "Queued for reprocessing"
+    source.error_message = None
+    await db.commit()
+    await db.refresh(source)
+    background_tasks.add_task(run_ingestion, source.id)
     return _to_response(source)
 
 
@@ -323,9 +426,13 @@ async def retry_source(
         )
     await _require_project_member(source.project_id, current_user.id, db)
     source.status = "pending"
+    source.stage = "queued"
+    source.progress_pct = 5
+    source.stage_detail = "Queued for retry"
     source.error_message = None
     await db.commit()
-    background_tasks.add_task(run_ingestion, source.id, db)
+    await db.refresh(source)
+    background_tasks.add_task(run_ingestion, source.id)
     return _to_response(source)
 
 
@@ -335,12 +442,14 @@ async def delete_source(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Delete a source and its S3 object."""
+    """Delete a source, its FTS entries, and its S3/local object."""
     result = await db.execute(select(Source).where(Source.id == source_id))
     source = result.scalar_one_or_none()
     if source is None:
         raise HTTPException(status_code=404, detail="Source not found.")
     await _require_project_member(source.project_id, current_user.id, db)
+    from app.core.fts import delete_chunks_for_source
+    await delete_chunks_for_source(db, source.id)
     if source.storage_key:
         delete_object(source.storage_key)
     await db.delete(source)

@@ -221,7 +221,25 @@ async def search_knowledge(
         raise HTTPException(status_code=400, detail="Search query cannot be empty.")
 
     limit = min(payload.limit, 20)
-    rows = await search_chunks(db, project_id, payload.query, limit=limit)
+    fts_rows = await search_chunks(db, project_id, payload.query, limit=limit)
+    from app.ingestion.embeddings import vector_search
+    vec_rows = await vector_search(db, project_id, payload.query, limit=limit)
+
+    # Reciprocal Rank Fusion (k=60) combining FTS5 BM25 + vector cosine similarity
+    rrf_scores: dict[str, float] = {}
+    by_id: dict[str, dict] = {}
+    for rank_idx, row in enumerate(fts_rows):
+        cid = row["chunk_id"]
+        by_id[cid] = row
+        rrf_scores[cid] = rrf_scores.get(cid, 0.0) + 1.0 / (60 + rank_idx + 1)
+    for rank_idx, row in enumerate(vec_rows):
+        cid = row["chunk_id"]
+        if cid not in by_id:
+            by_id[cid] = row
+        rrf_scores[cid] = rrf_scores.get(cid, 0.0) + 1.0 / (60 + rank_idx + 1)
+
+    merged_ids = sorted(rrf_scores.keys(), key=lambda c: rrf_scores[c], reverse=True)[:limit]
+    rows = [by_id[cid] for cid in merged_ids]
 
     return SearchResponse(
         query=payload.query,
