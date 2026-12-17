@@ -1,6 +1,0 @@
-{
-  "name": "ICECREAM",
-  "description": "Get the scoop on your new project. An AI-powered knowledge extraction and interactive onboarding platform for organizations, architectures, and codebases.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
