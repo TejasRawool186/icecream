@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Build output
+.next/
+out/
+dist/
+build/
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+data/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# AWS / Secrets (never commit)
+.aws/
+secrets/
+
+# Reference repos (read-only, not part of ICECREAM source)
+references/
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+coverage/
+
+# Vercel
+.vercel
