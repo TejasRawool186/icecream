@@ -6,39 +6,55 @@
    ICECREAM — Global CSS Variables (Winter Design System)
 ─────────────────────────────────────────────── */
 :root {
-  /* Core palette */
-  --color-sky: #77ddf5;
-  --color-ice: #b8f0ff;
-  --color-snow: #eafbff;
-  --color-arctic: #174b79;
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-iceberg: 'Iceberg', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Prototype Winter/Arctic SaaS tokens */
+  --ice-navy: #07194D;
+  --ice-royal: #153D8A;
+  --ice-arctic: #64C8EF;
+  --ice-cyan: #B8EDFF;
+  --ice-snow: #F5FCFF;
+  --ice-mist: #EDF7FC;
+  --ice-aurora: #36D8C4;
+  --ice-amber: #FFB84E;
+  --ice-violet: #9F8BFF;
+
+  /* Core palette (internal app compatibility) */
+  --color-sky: #64C8EF;
+  --color-ice: #B8EDFF;
+  --color-snow: #F5FCFF;
+  --color-arctic: #07194D;
 
   /* Action palette */
-  --color-orange: #ffad35;
+  --color-orange: #FFB84E;
   --color-berry: #f04468;
-  --color-purple: #a65beb;
-  --color-mint: #49db59;
+  --color-purple: #9F8BFF;
+  --color-mint: #36D8C4;
 
   /* Text */
-  --text-primary: #0d2e4a;
-  --text-secondary: #2d5f82;
-  --text-muted: #5a8aaa;
+  --text-primary: #07194D;
+  --text-secondary: #153D8A;
+  --text-muted: #4A6A9B;
 
   /* Surfaces */
-  --surface-bg: #eafbff;
-  --surface-card: rgba(184, 240, 255, 0.55);
-  --surface-panel: rgba(234, 251, 255, 0.9);
-  --surface-modal: rgba(255, 255, 255, 0.92);
+  --surface-bg: #F5FCFF;
+  --surface-card: rgba(255, 255, 255, 0.88);
+  --surface-panel: rgba(237, 247, 252, 0.94);
+  --surface-modal: rgba(255, 255, 255, 0.96);
 
   /* Borders */
-  --border-ice: rgba(119, 221, 245, 0.35);
-  --border-arctic: rgba(23, 75, 121, 0.15);
+  --border-ice: rgba(100, 200, 239, 0.35);
+  --border-arctic: rgba(7, 25, 77, 0.14);
 
   /* Shadows */
-  --shadow-card: 0 4px 24px rgba(23, 75, 121, 0.08),
-    0 1px 4px rgba(23, 75, 121, 0.05);
-  --shadow-modal: 0 16px 64px rgba(23, 75, 121, 0.18);
+  --shadow-card: 0 4px 24px rgba(7, 25, 77, 0.08),
+    0 1px 4px rgba(7, 25, 77, 0.05);
+  --shadow-modal: 0 16px 64px rgba(7, 25, 77, 0.18);
   --shadow-icy: inset 0 1px 2px rgba(255, 255, 255, 0.7),
-    0 2px 8px rgba(119, 221, 245, 0.3);
+    0 2px 8px rgba(100, 200, 239, 0.25);
 
   /* Spacing */
   --space-1: 4px;
@@ -75,7 +91,7 @@ html {
 body {
   background-color: var(--surface-bg);
   color: var(--text-primary);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -85,14 +101,105 @@ body {
 /* ───────────────────────────────────────────────
    Typography helpers
 ─────────────────────────────────────────────── */
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-nunito-sans), system-ui, sans-serif;
-  color: var(--text-primary);
-  line-height: 1.2;
+@layer base {
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: var(--font-display), system-ui, -apple-system, sans-serif;
+    color: var(--text-primary);
+    line-height: 1.15;
+  }
 }
 
-code, pre, kbd, samp {
-  font-family: var(--font-jetbrains-mono), "Courier New", monospace;
+code, pre, kbd, samp, .font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.font-iceberg {
+  font-family: var(--font-iceberg);
+  letter-spacing: 0.04em;
+}
+
+.font-iceberg-bold {
+  font-family: var(--font-iceberg);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  -webkit-text-stroke: 0.028em currentColor;
+  paint-order: stroke fill;
+}
+
+.text-frost-glow {
+  text-shadow:
+    0 2px 14px rgba(100, 200, 239, 0.45),
+    0 6px 28px rgba(7, 25, 77, 0.95);
+}
+
+.ice-grid-dark {
+  background-image: radial-gradient(rgba(184, 237, 255, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@keyframes dashStream {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.animate-dash-stream {
+  animation: dashStream 2.8s linear infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-float-alt {
+  animation: floatSlow 7.5s ease-in-out 1s infinite;
+}
+
+@keyframes cloudDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, 0, 0);
+  }
+}
+
+.animate-cloud-drift {
+  animation: cloudDrift 18s ease-in-out infinite;
+}
+
+@keyframes twinkleGlow {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkleGlow 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dash-stream,
+  .animate-float-slow,
+  .animate-float-alt,
+  .animate-cloud-drift,
+  .animate-twinkle {
+    animation: none !important;
+  }
 }
 
 /* ───────────────────────────────────────────────

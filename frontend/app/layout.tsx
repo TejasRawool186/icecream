@@ -1,36 +1,11 @@
 import type { Metadata } from "next";
-import { Nunito_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
-const nunitoSans = Nunito_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-nunito-sans",
-  display: "swap",
-  preload: false,
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-inter",
-  display: "swap",
-  preload: false,
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-  preload: false,
-});
-
 export const metadata: Metadata = {
-  title: "ICECREAM — Get the scoop on your new project",
+  title: "ICECREAM — Understand your product before your first commit",
   description:
-    "Interactive knowledge extraction and onboarding platform. Transform documents, websites, and repositories into structured learning experiences.",
+    "Your team's knowledge, architecture, and codebase. Connected. ICECREAM turns scattered docs, websites, and repositories into interactive onboarding.",
 };
 
 export default function RootLayout({
@@ -40,11 +15,22 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html
-        lang="en"
-        className={`${nunitoSans.variable} ${inter.variable} ${jetbrainsMono.variable}`}
-      >
-        <body className="antialiased">{children}</body>
+      <html lang="en">
+        <head>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link
+            rel="preconnect"
+            href="https://fonts.gstatic.com"
+            crossOrigin="anonymous"
+          />
+          <link
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Iceberg&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+          />
+        </head>
+        <body className="antialiased selection:bg-[#36D8C4]/30 selection:text-[#07194D]">
+          {children}
+        </body>
       </html>
     </ClerkProvider>
   );

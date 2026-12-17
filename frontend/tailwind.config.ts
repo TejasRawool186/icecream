@@ -10,19 +10,28 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Winter color system from design analysis
-        sky: "#77DDF5",
-        ice: "#B8F0FF",
-        snow: "#EAFBFF",
-        arctic: "#174B79",
+        // Winter color system (unified with prototype)
+        sky: "#64C8EF",
+        ice: "#B8EDFF",
+        snow: "#F5FCFF",
+        arctic: "#07194D",
+        "ice-navy": "#07194D",
+        "ice-royal": "#153D8A",
+        "ice-arctic": "#64C8EF",
+        "ice-cyan": "#B8EDFF",
+        "ice-snow": "#F5FCFF",
+        "ice-mist": "#EDF7FC",
+        "ice-aurora": "#36D8C4",
+        "ice-amber": "#FFB84E",
+        "ice-violet": "#9F8BFF",
         // Action colors
-        orange: "#FFAD35",
+        orange: "#FFB84E",
         berry: "#F04468",
-        purple: "#A65BEB",
-        mint: "#49DB59",
+        purple: "#9F8BFF",
+        mint: "#36D8C4",
         // Text
-        "text-primary": "#0D2E4A",
-        "text-secondary": "#2D5F82",
+        "text-primary": "#07194D",
+        "text-secondary": "#153D8A",
         // Surfaces
         "surface-card": "rgba(184, 240, 255, 0.55)",
         "surface-panel": "rgba(234, 251, 255, 0.90)",
@@ -31,9 +40,11 @@ const config: Config = {
         "border-ice": "rgba(119, 221, 245, 0.35)",
       },
       fontFamily: {
-        heading: ["var(--font-nunito-sans)", "sans-serif"],
-        body: ["var(--font-inter)", "sans-serif"],
-        mono: ["var(--font-jetbrains-mono)", "monospace"],
+        display: ["var(--font-display)", "sans-serif"],
+        heading: ["var(--font-display)", "sans-serif"],
+        body: ["var(--font-sans)", "sans-serif"],
+        sans: ["var(--font-sans)", "sans-serif"],
+        mono: ["var(--font-mono)", "monospace"],
       },
       borderRadius: {
         sm: "6px",
