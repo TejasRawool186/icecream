@@ -88,6 +88,11 @@ async def run_ingestion(source_id: str, db: AsyncSession) -> None:
         await db.flush()
 
         await _persist_chunks(db, doc, blocks, source.source_name)
+
+        # Phase 3: index chunks into FTS and extract topics/entities
+        from app.ingestion.knowledge_processor import process_knowledge
+        await process_knowledge(source_id, source.project_id, db)
+
         await _update_source_status(db, source_id, "done")
         logger.info(
             "Ingestion complete for source %s (%s)", source_id, source.source_name

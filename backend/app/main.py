@@ -11,9 +11,9 @@ from app.core.config import get_settings
 from app.core.database import init_db
 
 # Import all models so SQLAlchemy registers them before create_all
-from app.models import user, source, quiz  # noqa: F401
+from app.models import user, source, quiz, knowledge  # noqa: F401
 
-from app.api.v1 import auth, organizations, projects, sources
+from app.api.v1 import auth, organizations, projects, sources, knowledge as knowledge_router
 
 settings = get_settings()
 logger = logging.getLogger("icecream")
@@ -25,7 +25,12 @@ logger = logging.getLogger("icecream")
 async def lifespan(app: FastAPI):
     logger.info("ICECREAM starting up...")
     await init_db()
-    logger.info("Database initialized.")
+    # Ensure FTS5 virtual table exists (created separately from SQLAlchemy models)
+    from app.core.database import SessionLocal
+    from app.core.fts import ensure_fts_table
+    async with SessionLocal() as db:
+        await ensure_fts_table(db)
+    logger.info("Database and FTS index ready.")
     yield
     logger.info("ICECREAM shutting down.")
 
@@ -59,6 +64,7 @@ app.include_router(auth.router, prefix=prefix)
 app.include_router(organizations.router, prefix=prefix)
 app.include_router(projects.router, prefix=prefix)
 app.include_router(sources.router, prefix=prefix)
+app.include_router(knowledge_router.router, prefix=prefix)
 
 
 # ─── Health ───────────────────────────────────────────────────────────────────

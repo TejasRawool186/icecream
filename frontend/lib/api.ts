@@ -282,3 +282,97 @@ export const sources = {
 };
 
 export { setToken, clearToken, getToken };
+
+// ─── Knowledge ─────────────────────────────────────────────────────────────
+
+export interface Topic {
+  id: string;
+  project_id: string;
+  name: string;
+  description?: string;
+  chunk_count: number;
+  source_references: string[];
+}
+
+export interface KnowledgeEntity {
+  id: string;
+  project_id: string;
+  entity_type: string;
+  name: string;
+  description?: string;
+  source_reference?: string;
+  confidence: number;
+}
+
+export interface KnowledgeChunk {
+  id: string;
+  document_id: string;
+  content: string;
+  heading?: string;
+  page_number?: number;
+  source_reference?: string;
+  chunk_index: number;
+  token_count?: number;
+}
+
+export interface SearchResult {
+  chunk_id: string;
+  source_id: string;
+  snippet: string;
+  heading?: string;
+  source_reference?: string;
+  rank?: number;
+}
+
+export interface SearchResponse {
+  query: string;
+  results: SearchResult[];
+  total: number;
+}
+
+export const knowledge = {
+  async listTopics(projectId: string): Promise<Topic[]> {
+    return request<Topic[]>(`/api/v1/projects/${projectId}/topics`);
+  },
+
+  async listEntities(
+    projectId: string,
+    entityType?: string
+  ): Promise<KnowledgeEntity[]> {
+    const qs = entityType ? `?entity_type=${encodeURIComponent(entityType)}` : "";
+    return request<KnowledgeEntity[]>(
+      `/api/v1/projects/${projectId}/entities${qs}`
+    );
+  },
+
+  async listChunks(
+    projectId: string,
+    offset = 0,
+    limit = 20
+  ): Promise<KnowledgeChunk[]> {
+    return request<KnowledgeChunk[]>(
+      `/api/v1/projects/${projectId}/knowledge?offset=${offset}&limit=${limit}`
+    );
+  },
+
+  async search(
+    projectId: string,
+    query: string,
+    limit = 10
+  ): Promise<SearchResponse> {
+    return request<SearchResponse>(
+      `/api/v1/projects/${projectId}/search`,
+      { method: "POST", body: { query, limit } }
+    );
+  },
+
+  async listSourceChunks(
+    sourceId: string,
+    offset = 0,
+    limit = 50
+  ): Promise<KnowledgeChunk[]> {
+    return request<KnowledgeChunk[]>(
+      `/api/v1/sources/${sourceId}/chunks?offset=${offset}&limit=${limit}`
+    );
+  },
+};
