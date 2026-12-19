@@ -100,7 +100,6 @@ export function SantaFlyby({
     };
 
     const unlockEvents: Array<keyof WindowEventMap> = [
-      "pointerdown",
       "click",
       "keydown",
       "touchstart",
