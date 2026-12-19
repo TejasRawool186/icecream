@@ -5,6 +5,7 @@ const isPublicRoute = createRouteMatcher([
   "/",
   "/sign-in(.*)",
   "/sign-up(.*)",
+  "/__clerk(.*)",
 ]);
 
 const handler = clerkMiddleware(async (auth, req) => {
@@ -22,5 +23,6 @@ export const config = {
   matcher: [
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|mp3|wav|ogg|mp4|webm)).*)",
     "/(api|trpc)(.*)",
+    "/__clerk/:path*",
   ],
 };
