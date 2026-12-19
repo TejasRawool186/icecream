@@ -3,9 +3,9 @@ import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ICECREAM — Understand your product before your first commit",
+  title: "ICYCREAM — Understand your product before your first commit",
   description:
-    "Your team's knowledge, architecture, and codebase. Connected. ICECREAM turns scattered docs, websites, and repositories into interactive onboarding.",
+    "Your team's knowledge, architecture, and codebase. Connected. ICYCREAM turns scattered docs, websites, and repositories into interactive onboarding.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

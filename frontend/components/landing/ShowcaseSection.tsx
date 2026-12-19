@@ -79,7 +79,7 @@ export function ShowcaseSection() {
               <TiltIllustration maxTilt={4}>
                 <img
                   src={WINTER_ASSETS.story.browserDashboardIllustration}
-                  alt="ICECREAM workspace dashboard showing sources, search, and quiz progress"
+                  alt="ICYCREAM workspace dashboard showing sources, search, and quiz progress"
                   loading="lazy"
                   decoding="async"
                   className="mx-auto h-64 w-full sm:h-80 md:h-[26rem] object-contain drop-shadow-[0_28px_56px_rgba(2,8,28,0.65)] select-none"

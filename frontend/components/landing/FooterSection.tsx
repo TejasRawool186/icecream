@@ -55,7 +55,7 @@ export function FooterSection() {
                 aria-hidden="true"
                 className="h-8 w-8 object-contain select-none"
               />
-              <span>ICECREAM</span>
+              <span>ICYCREAM</span>
             </a>
             <p className="mt-3 text-sm leading-relaxed text-[#B8EDFF]/75">
               Interactive knowledge extraction and onboarding for product and
@@ -88,7 +88,7 @@ export function FooterSection() {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#B8EDFF]/12 pt-6 text-xs text-[#B8EDFF]/65">
           <p>
-            © {new Date().getFullYear()} ICECREAM · Built for Winter Hacks 2026
+            © {new Date().getFullYear()} ICYCREAM · Built for Winter Hacks 2026
           </p>
           <a href="#top" className="hover:text-[#F5FCFF] transition-colors">
             Back to top ↑

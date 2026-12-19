@@ -128,7 +128,7 @@ export function WinterHero() {
     <section
       ref={sectionRef}
       id="top"
-      aria-label="ICECREAM Winter Mountain Hero"
+      aria-label="ICYCREAM Winter Mountain Hero"
       className={`relative w-full bg-[#07194D] ${
         reducedMotion ? "h-screen" : "h-[195vh]"
       }`}
@@ -186,7 +186,7 @@ export function WinterHero() {
           className="pointer-events-none absolute inset-x-0 top-[9vh] sm:top-[10.5vh] z-20 px-4 text-center will-change-transform"
         >
           <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#B8EDFF] drop-shadow-[0_2px_10px_rgba(7,25,77,0.9)]">
-            ICECREAM · Interactive Engineering Onboarding
+            ICYCREAM · Interactive Engineering Onboarding
           </p>
           <h1 className="mx-auto mt-2.5 max-w-5xl font-iceberg-bold text-[clamp(2rem,4.6vw,4rem)] uppercase leading-[1.04] tracking-[0.04em] text-[#F5FCFF] text-frost-glow text-balance">
             KNOW YOUR PRODUCT.

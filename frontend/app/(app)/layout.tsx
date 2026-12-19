@@ -17,11 +17,11 @@ function AppShell({ children }: { children: React.ReactNode }) {
         <div className="text-center space-y-3">
           <img
             src="/icecream-logo.png"
-            alt="ICECREAM"
+            alt="ICYCREAM"
             className="mx-auto h-14 w-14 object-contain animate-pulse"
           />
           <p className="font-display font-semibold text-[#071B49]">
-            Loading ICECREAM…
+            Loading ICYCREAM…
           </p>
         </div>
       </div>

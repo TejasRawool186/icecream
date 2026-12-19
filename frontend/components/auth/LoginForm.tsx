@@ -53,7 +53,7 @@ export function LoginForm() {
         <div className="flex items-center justify-center gap-2 mb-2">
           <Snowflake className="w-7 h-7 text-arctic" aria-hidden="true" />
           <span className="font-heading font-bold text-2xl text-arctic">
-            ICECREAM
+            ICYCREAM
           </span>
         </div>
         <CardTitle>Welcome back</CardTitle>

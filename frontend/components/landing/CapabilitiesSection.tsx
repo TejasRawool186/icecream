@@ -138,7 +138,7 @@ export function CapabilitiesSection() {
                 </h3>
                 <p className="mt-4 text-base leading-relaxed text-[#153D8A]/85">
                   Drop in architecture RFCs, DOCX specs, Markdown notes, website
-                  URLs, or GitHub repositories. ICECREAM validates files,
+                  URLs, or GitHub repositories. ICYCREAM validates files,
                   extracts headings and tables, and prevents duplicate uploads
                   automatically.
                 </p>

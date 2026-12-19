@@ -54,7 +54,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
               aria-hidden="true"
               className="w-8 h-8 object-contain select-none"
             />
-            <span>ICECREAM</span>
+            <span>ICYCREAM</span>
           </Link>
           {onClose && (
             <button
@@ -106,7 +106,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
 
         <div className="px-5 py-4 border-t border-[#B8EDFF]/15">
           <p className="text-xs text-[#B8EDFF]/60 font-sans">
-            ICECREAM · Winter Hacks 2026
+            ICYCREAM · Winter Hacks 2026
           </p>
         </div>
       </aside>

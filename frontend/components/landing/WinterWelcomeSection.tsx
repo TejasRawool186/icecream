@@ -68,7 +68,7 @@ export function WinterWelcomeSection() {
             headingId="welcome-heading"
             eyebrow="Arrive at Basecamp"
             title="Turn scattered project knowledge into a warm, guided arrival."
-            description="New engineers shouldn't spend their first month hunting through disconnected PDFs, stale wikis, and sprawling repositories. ICECREAM brings every source into one clear winter basecamp."
+            description="New engineers shouldn't spend their first month hunting through disconnected PDFs, stale wikis, and sprawling repositories. ICYCREAM brings every source into one clear winter basecamp."
             showPineAccent
           />
         </RevealBlock>
@@ -127,7 +127,7 @@ export function WinterWelcomeSection() {
                 />
                 <img
                   src={WINTER_ASSETS.story.snowyCabinMain}
-                  alt="Warm glowing snow-covered cabin representing the ICECREAM knowledge basecamp"
+                  alt="Warm glowing snow-covered cabin representing the ICYCREAM knowledge basecamp"
                   loading="lazy"
                   decoding="async"
                   className="relative z-10 h-56 w-auto sm:h-72 md:h-80 object-contain drop-shadow-[0_24px_38px_rgba(7,25,77,0.16)] select-none"
