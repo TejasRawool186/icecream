@@ -1,3 +1,4 @@
+@import "snowpile/ui.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -11,43 +12,44 @@
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Prototype Winter/Arctic SaaS tokens */
-  --ice-navy: #07194D;
-  --ice-royal: #153D8A;
-  --ice-arctic: #64C8EF;
+  /* Unified Winter SaaS tokens */
+  --ice-navy: #071B49;
+  --ice-royal: #123477;
+  --ice-bg: #EAF7FC;
+  --ice-arctic: #55C7E8;
   --ice-cyan: #B8EDFF;
-  --ice-snow: #F5FCFF;
-  --ice-mist: #EDF7FC;
+  --ice-snow: #FFFFFF;
+  --ice-mist: #EAF7FC;
   --ice-aurora: #36D8C4;
-  --ice-amber: #FFB84E;
+  --ice-amber: #FFB84D;
   --ice-violet: #9F8BFF;
 
   /* Core palette (internal app compatibility) */
-  --color-sky: #64C8EF;
+  --color-sky: #55C7E8;
   --color-ice: #B8EDFF;
-  --color-snow: #F5FCFF;
-  --color-arctic: #07194D;
+  --color-snow: #FFFFFF;
+  --color-arctic: #071B49;
 
   /* Action palette */
-  --color-orange: #FFB84E;
+  --color-orange: #FFB84D;
   --color-berry: #f04468;
   --color-purple: #9F8BFF;
   --color-mint: #36D8C4;
 
   /* Text */
-  --text-primary: #07194D;
-  --text-secondary: #153D8A;
-  --text-muted: #4A6A9B;
+  --text-primary: #102343;
+  --text-secondary: #64748B;
+  --text-muted: #64748B;
 
   /* Surfaces */
-  --surface-bg: #F5FCFF;
-  --surface-card: rgba(255, 255, 255, 0.88);
-  --surface-panel: rgba(237, 247, 252, 0.94);
-  --surface-modal: rgba(255, 255, 255, 0.96);
+  --surface-bg: #EAF7FC;
+  --surface-card: #FFFFFF;
+  --surface-panel: #F8FCFF;
+  --surface-modal: #FFFFFF;
 
   /* Borders */
-  --border-ice: rgba(100, 200, 239, 0.35);
-  --border-arctic: rgba(7, 25, 77, 0.14);
+  --border-ice: #DCE8F0;
+  --border-arctic: #DCE8F0;
 
   /* Shadows */
   --shadow-card: 0 4px 24px rgba(7, 25, 77, 0.08),
