@@ -42,16 +42,22 @@ interface AppContextValue {
   user: AuthUser | null;
   org: Organization | null;
   project: Project | null;
+  projectsList: Project[];
   projectId: string;
+  setProjectId: (id: string) => void;
   loading: boolean;
   refresh: () => void;
 }
+
+const ACTIVE_PROJECT_KEY = "icecream_active_project_id";
 
 const AppContext = createContext<AppContextValue>({
   user: null,
   org: null,
   project: null,
+  projectsList: [],
   projectId: "",
+  setProjectId: () => {},
   loading: true,
   refresh: () => {},
 });
@@ -75,6 +81,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [org, setOrg] = useState<Organization | null>(null);
   const [project, setProject] = useState<Project | null>(null);
+  const [projectsList, setProjectsList] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Prevent running load more than once per session
@@ -167,7 +174,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
           });
           projectList = [newProject];
         }
-        if (!cancelled) setProject(projectList[0]);
+        if (!cancelled) {
+          setProjectsList(projectList);
+          let savedId: string | null = null;
+          try {
+            savedId = localStorage.getItem(ACTIVE_PROJECT_KEY);
+          } catch {
+            savedId = null;
+          }
+          const matched = savedId
+            ? projectList.find((p) => p.id === savedId)
+            : undefined;
+          const activeProj = matched ?? projectList[0];
+          setProject(activeProj);
+          try {
+            localStorage.setItem(ACTIVE_PROJECT_KEY, activeProj.id);
+          } catch {
+            // ignore
+          }
+        }
       } catch (err) {
         console.error("[AppContext] load error:", err);
         if (err instanceof ApiError && err.status === 401) {
@@ -195,13 +220,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // NOTE: getToken and clerkUser intentionally NOT in deps —
   // adding them causes re-runs on every token rotation (the flashing bug).
 
+  const handleSetProjectId = (id: string) => {
+    const found = projectsList.find((p) => p.id === id);
+    if (!found) return;
+    setProject(found);
+    try {
+      localStorage.setItem(ACTIVE_PROJECT_KEY, found.id);
+    } catch {
+      // ignore
+    }
+  };
+
   return (
     <AppContext.Provider
       value={{
         user,
         org,
         project,
+        projectsList,
         projectId: project?.id ?? "",
+        setProjectId: handleSetProjectId,
         loading,
         refresh: () => {
           hasLoaded.current = false;

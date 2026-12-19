@@ -1,15 +1,27 @@
 "use client";
 
 import { useState } from "react";
+import { Building2, CheckCircle2, FolderPlus, Snowflake, User as UserIcon } from "lucide-react";
 import { useApp } from "@/lib/context";
 import { ApiError, projects } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  ContentCard,
+  ErrorState,
+  FormField,
+  LoadingState,
+  PageContainer,
+  PageHeader,
+  useToast,
+} from "@/components/dashboard/DashboardUI";
+import { useWinterEffects } from "@/components/winter/WinterEffectsProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Building2, FolderPlus, User as UserIcon, CheckCircle2 } from "lucide-react";
 
 export default function SettingsPage() {
   const { user, org, project, loading, refresh } = useApp();
+  const { enabled: winterEnabled, setEnabled: setWinterEnabled, reducedMotion } = useWinterEffects();
+  const { pushToast } = useToast();
+
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectDesc, setNewProjectDesc] = useState("");
   const [creating, setCreating] = useState(false);
@@ -30,161 +42,156 @@ export default function SettingsPage() {
       });
       setNewProjectName("");
       setNewProjectDesc("");
-      setMessage(`Project "${created.name}" created.`);
+      const msg = `Project "${created.name}" created.`;
+      setMessage(msg);
+      pushToast(msg, "success");
       refresh();
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.detail : "Failed to create project."
-      );
+      const errMsg = err instanceof ApiError ? err.detail : "Failed to create project.";
+      setError(errMsg);
+      pushToast(errMsg, "error");
     } finally {
       setCreating(false);
     }
   };
 
   if (loading) {
-    return (
-      <div className="max-w-4xl mx-auto space-y-4">
-        {[1, 2].map((i) => (
-          <div
-            key={i}
-            className="h-28 rounded-xl bg-[#EDF7FC] animate-pulse"
-            aria-hidden="true"
-          />
-        ))}
-      </div>
-    );
+    return <LoadingState rows={2} />;
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      <div>
-        <h1 className="font-display font-bold text-3xl text-[#07194D]">
-          Workspace Settings
-        </h1>
-        <p className="text-[#153D8A]/80 mt-1">
-          Manage your profile, organization, and active project configuration.
-        </p>
-      </div>
+    <PageContainer className="max-w-4xl">
+      <PageHeader
+        eyebrow="Configuration"
+        title="Workspace Settings"
+        description="Manage your profile, active workspace, winter theme preferences, and project creation."
+      />
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card variant="flat">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <UserIcon className="w-4 h-4 text-[#64C8EF]" aria-hidden="true" />
+        <ContentCard>
+          <div className="flex items-center gap-2 mb-4">
+            <UserIcon className="w-4 h-4 text-[#55C7E8]" aria-hidden="true" />
+            <h2 className="font-heading font-bold text-lg text-[#102343]">
               Account Profile
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
+            </h2>
+          </div>
+          <div className="space-y-2.5 text-sm">
             <div>
-              <span className="text-[#4A6A9B]">Name: </span>
-              <span className="font-semibold text-[#07194D]">
-                {user?.name || "—"}
-              </span>
+              <span className="text-[#64748B]">Name: </span>
+              <span className="font-semibold text-[#102343]">{user?.name || "—"}</span>
             </div>
             <div>
-              <span className="text-[#4A6A9B]">Email: </span>
-              <span className="font-semibold text-[#07194D]">
-                {user?.email || "—"}
-              </span>
+              <span className="text-[#64748B]">Email: </span>
+              <span className="font-semibold text-[#102343]">{user?.email || "—"}</span>
             </div>
             <div>
-              <span className="text-[#4A6A9B]">Auth Provider: </span>
-              <span className="font-mono text-xs text-[#153D8A]">Clerk</span>
+              <span className="text-[#64748B]">Auth Provider: </span>
+              <span className="font-mono text-xs font-semibold text-[#123477]">Clerk</span>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </ContentCard>
 
-        <Card variant="flat">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Building2 className="w-4 h-4 text-[#36D8C4]" aria-hidden="true" />
+        <ContentCard>
+          <div className="flex items-center gap-2 mb-4">
+            <Building2 className="w-4 h-4 text-[#36D8C4]" aria-hidden="true" />
+            <h2 className="font-heading font-bold text-lg text-[#102343]">
               Active Workspace
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
+            </h2>
+          </div>
+          <div className="space-y-2.5 text-sm">
             <div>
-              <span className="text-[#4A6A9B]">Organization: </span>
-              <span className="font-semibold text-[#07194D]">
-                {org?.name || "—"}
-              </span>
+              <span className="text-[#64748B]">Organization: </span>
+              <span className="font-semibold text-[#102343]">{org?.name || "—"}</span>
             </div>
             <div>
-              <span className="text-[#4A6A9B]">Active Project: </span>
-              <span className="font-semibold text-[#07194D]">
-                {project?.name || "—"}
-              </span>
+              <span className="text-[#64748B]">Active Project: </span>
+              <span className="font-semibold text-[#102343]">{project?.name || "—"}</span>
             </div>
             <div>
-              <span className="text-[#4A6A9B]">Project Status: </span>
-              <span className="font-mono text-xs text-[#36D8C4] bg-[#07194D] px-2 py-0.5 rounded-full">
+              <span className="text-[#64748B]">Project Status: </span>
+              <span className="font-mono text-xs font-bold text-[#071B49] bg-[#FFB84D] px-2 py-0.5">
                 {project?.status || "active"}
               </span>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </ContentCard>
       </div>
 
-      <Card variant="flat">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <FolderPlus className="w-4 h-4 text-[#FFB84E]" aria-hidden="true" />
+      {/* Winter Effects Preference */}
+      <ContentCard>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 bg-[#071B49] text-[#55C7E8] shrink-0">
+              <Snowflake className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="font-heading font-bold text-base text-[#102343]">
+                Winter Effects &amp; Snowfall
+              </h2>
+              <p className="text-sm text-[#64748B] mt-0.5">
+                {reducedMotion
+                  ? "Disabled automatically because your system prefers reduced motion."
+                  : "Subtle Snowpile snowfall, icicles, and quiz celebration effects across the dashboard."}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={winterEnabled && !reducedMotion}
+            disabled={reducedMotion}
+            onClick={() => setWinterEnabled(!winterEnabled)}
+            className={`px-4 py-2 rounded-none border text-sm font-bold shrink-0 transition-colors ${
+              winterEnabled && !reducedMotion
+                ? "bg-[#FFB84D] text-[#071B49] border-[#071B49] shadow-[2px_2px_0px_#071B49]"
+                : "bg-white text-[#64748B] border-[#DCE8F0] hover:border-[#071B49]"
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
+          >
+            {winterEnabled && !reducedMotion ? "Enabled" : "Disabled"}
+          </button>
+        </div>
+      </ContentCard>
+
+      <ContentCard>
+        <div className="flex items-center gap-2 mb-4">
+          <FolderPlus className="w-4 h-4 text-[#FFB84D]" aria-hidden="true" />
+          <h2 className="font-heading font-bold text-lg text-[#102343]">
             Create New Project
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleCreateProject} className="space-y-4 max-w-lg">
-            <div>
-              <label
-                htmlFor="project-name"
-                className="block text-sm font-medium text-[#07194D] mb-1"
-              >
-                Project Name
-              </label>
-              <Input
-                id="project-name"
-                value={newProjectName}
-                onChange={(e) => setNewProjectName(e.target.value)}
-                placeholder="e.g. Core Payments Platform"
-                required
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="project-desc"
-                className="block text-sm font-medium text-[#07194D] mb-1"
-              >
-                Description (optional)
-              </label>
-              <Input
-                id="project-desc"
-                value={newProjectDesc}
-                onChange={(e) => setNewProjectDesc(e.target.value)}
-                placeholder="Architecture docs, APIs, and onboarding materials"
-              />
-            </div>
+          </h2>
+        </div>
+        <form onSubmit={handleCreateProject} className="space-y-4 max-w-lg">
+          <FormField label="Project Name" htmlFor="project-name">
+            <Input
+              id="project-name"
+              value={newProjectName}
+              onChange={(e) => setNewProjectName(e.target.value)}
+              placeholder="e.g. Core Payments Platform"
+              required
+            />
+          </FormField>
 
-            {message && (
-              <p className="flex items-center gap-1.5 text-sm text-[#07194D]">
-                <CheckCircle2
-                  className="w-4 h-4 text-[#36D8C4]"
-                  aria-hidden="true"
-                />
-                {message}
-              </p>
-            )}
-            {error && (
-              <p role="alert" className="text-sm text-berry">
-                {error}
-              </p>
-            )}
+          <FormField label="Description (optional)" htmlFor="project-desc">
+            <Input
+              id="project-desc"
+              value={newProjectDesc}
+              onChange={(e) => setNewProjectDesc(e.target.value)}
+              placeholder="Architecture docs, APIs, and onboarding materials"
+            />
+          </FormField>
 
-            <Button type="submit" disabled={creating || !newProjectName.trim()}>
-              {creating ? "Creating…" : "Create Project"}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+          {message && (
+            <p className="flex items-center gap-1.5 text-sm font-medium text-[#102343]">
+              <CheckCircle2 className="w-4 h-4 text-[#36D8C4]" aria-hidden="true" />
+              {message}
+            </p>
+          )}
+          {error && <ErrorState message={error} />}
+
+          <Button type="submit" disabled={creating || !newProjectName.trim()}>
+            {creating ? "Creating…" : "Create Project"}
+          </Button>
+        </form>
+      </ContentCard>
+    </PageContainer>
   );
 }
-
