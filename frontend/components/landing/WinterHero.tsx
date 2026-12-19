@@ -152,6 +152,8 @@ export function WinterHero() {
               src="/winter/hero/01-sky-aurora.png"
               alt=""
               aria-hidden="true"
+              fetchPriority="high"
+              decoding="sync"
               className="h-full w-full object-cover object-top select-none"
             />
           </picture>
@@ -175,6 +177,8 @@ export function WinterHero() {
               src="/winter/hero/02-distant-mountains.png"
               alt=""
               aria-hidden="true"
+              fetchPriority="high"
+              decoding="sync"
               className="h-full w-full object-cover object-bottom select-none"
             />
           </picture>
@@ -211,6 +215,8 @@ export function WinterHero() {
             <img
               src="/winter/hero/03-main-mountains.png"
               alt="Snow-capped alpine mountain peak rising into an aurora night sky"
+              fetchPriority="high"
+              decoding="sync"
               className="h-full w-full object-cover object-bottom select-none"
             />
           </picture>
@@ -234,6 +240,8 @@ export function WinterHero() {
               src="/winter/hero/04-village-trees.png"
               alt=""
               aria-hidden="true"
+              fetchPriority="high"
+              decoding="sync"
               className="h-full w-full object-cover object-bottom select-none"
             />
           </picture>
@@ -257,6 +265,8 @@ export function WinterHero() {
               src="/winter/hero/05-foreground-snow.png"
               alt=""
               aria-hidden="true"
+              fetchPriority="high"
+              decoding="sync"
               className="h-full w-full object-cover object-bottom select-none"
             />
           </picture>
