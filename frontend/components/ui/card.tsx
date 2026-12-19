@@ -10,12 +10,12 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        "rounded-lg",
+        "rounded-[4px]",
         variant === "default" &&
-          "bg-surface-card backdrop-blur-sm border border-border-ice shadow-card",
+          "bg-white border border-[#07194D]/20 shadow-[0_2px_10px_rgba(7,25,77,0.06)]",
         variant === "snow" && "card-snow",
         variant === "flat" &&
-          "bg-surface-panel border border-border-arctic",
+          "bg-white border border-[#07194D]/20",
         className
       )}
       {...props}

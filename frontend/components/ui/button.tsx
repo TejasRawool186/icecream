@@ -10,19 +10,19 @@ export interface ButtonProps
 
 const variantStyles: Record<string, string> = {
   primary:
-    "bg-gradient-to-b from-ice to-sky text-arctic font-bold shadow-icy hover:brightness-105 hover:scale-[1.02] active:scale-[0.98]",
+    "bg-[#FFB84E] text-[#07194D] border border-[#07194D] font-bold hover:bg-[#ffc66d] active:translate-y-[1px] shadow-[2px_2px_0px_#07194D]",
   secondary:
-    "border-2 border-arctic text-arctic hover:bg-arctic/5",
+    "bg-white border border-[#07194D] text-[#07194D] font-semibold hover:bg-[#07194D] hover:text-[#F5FCFF]",
   ghost:
-    "text-text-secondary hover:text-arctic hover:bg-ice/40",
+    "text-[#07194D] hover:bg-[#07194D]/10",
   danger:
-    "bg-berry text-white hover:bg-berry/90 active:scale-[0.98]",
+    "bg-berry text-white border border-[#07194D] hover:bg-berry/90 active:translate-y-[1px]",
 };
 
 const sizeStyles: Record<string, string> = {
   sm: "px-4 py-2 text-sm",
-  md: "px-6 py-2.5 text-base",
-  lg: "px-8 py-3 text-lg",
+  md: "px-5 py-2.5 text-sm",
+  lg: "px-7 py-3 text-base",
 };
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -42,8 +42,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-content gap-2 rounded-pill font-heading font-semibold transition-all duration-150 cursor-pointer",
-          "focus-visible:outline-2 focus-visible:outline-arctic focus-visible:outline-offset-2",
+          "inline-flex items-center justify-center gap-2 rounded-none font-heading font-semibold transition-all duration-150 cursor-pointer",
+          "focus-visible:outline-2 focus-visible:outline-[#07194D] focus-visible:outline-offset-2",
           "disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none",
           variantStyles[variant],
           sizeStyles[size],
