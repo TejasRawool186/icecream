@@ -449,7 +449,11 @@ async def delete_source(
         raise HTTPException(status_code=404, detail="Source not found.")
     await _require_project_member(source.project_id, current_user.id, db)
     from app.core.fts import delete_chunks_for_source
+    from app.models.source import ChunkEmbedding, SourceKnowledgeCache
+    from sqlalchemy import delete as sql_delete
     await delete_chunks_for_source(db, source.id)
+    await db.execute(sql_delete(ChunkEmbedding).where(ChunkEmbedding.source_id == source.id))
+    await db.execute(sql_delete(SourceKnowledgeCache).where(SourceKnowledgeCache.source_id == source.id))
     if source.storage_key:
         delete_object(source.storage_key)
     await db.delete(source)

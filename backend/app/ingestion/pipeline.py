@@ -158,9 +158,18 @@ async def run_ingestion(source_id: str) -> None:
                 progress_pct=35,
                 stage_detail=f"Extracting text from {source_type.upper()}",
             )
-            raw_blocks = await asyncio.to_thread(
-                _dispatch_sync, source_type, source_name, source_url, raw_bytes
-            )
+            quality_meta: dict = {"source_type": source_type}
+            if source_type == "pdf":
+                assert raw_bytes is not None
+                from app.ingestion.pdf_parser import extract_pdf_with_quality
+                raw_blocks, quality_report = await asyncio.to_thread(
+                    extract_pdf_with_quality, raw_bytes, source_name
+                )
+                quality_meta["pdf_quality"] = quality_report.to_dict()
+            else:
+                raw_blocks = await asyncio.to_thread(
+                    _dispatch_sync, source_type, source_name, source_url, raw_bytes
+                )
 
             await _update_source_stage(
                 db, source_id,
@@ -180,7 +189,7 @@ async def run_ingestion(source_id: str) -> None:
                 source_id=source_id,
                 title=source_name,
                 extraction_status="done",
-                metadata_json=json.dumps({"source_type": source_type}),
+                metadata_json=json.dumps(quality_meta),
             )
             db.add(doc)
             await db.flush()

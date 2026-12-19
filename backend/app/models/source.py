@@ -50,7 +50,8 @@ class Source(Base):
     )
 
     documents: Mapped[list["ExtractedDocument"]] = relationship(
-        back_populates="source"
+        back_populates="source",
+        cascade="all, delete-orphan",
     )
 
 
@@ -72,7 +73,10 @@ class ExtractedDocument(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     source: Mapped[Source] = relationship(back_populates="documents")
-    chunks: Mapped[list["KnowledgeChunk"]] = relationship(back_populates="document")
+    chunks: Mapped[list["KnowledgeChunk"]] = relationship(
+        back_populates="document",
+        cascade="all, delete-orphan",
+    )
 
 
 class KnowledgeChunk(Base):
@@ -116,3 +120,25 @@ class ChunkEmbedding(Base):
     dimensions: Mapped[int] = mapped_column(Integer, default=256)
     vector_json: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class SourceKnowledgeCache(Base):
+    """Cached AI-extracted structured knowledge for a source, keyed by content_hash."""
+
+    __tablename__ = "source_knowledge_cache"
+
+    id: Mapped[str] = mapped_column(
+        String, primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    source_id: Mapped[str] = mapped_column(
+        String, ForeignKey("sources.id", ondelete="CASCADE"), nullable=False, unique=True, index=True
+    )
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    knowledge_version: Mapped[str] = mapped_column(String(40), default="v2-gemini")
+    model_name: Mapped[str] = mapped_column(String(100), default="")
+    structured_json: Mapped[str] = mapped_column(Text, nullable=False)
+    token_usage_json: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now
+    )
