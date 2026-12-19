@@ -31,6 +31,10 @@ class Quiz(Base):
         default="beginner",
     )
     activity_configuration: Mapped[str | None] = mapped_column(Text)  # JSON
+    generation_mode: Mapped[str | None] = mapped_column(String(40))
+    model_name: Mapped[str | None] = mapped_column(String(100))
+    token_usage_json: Mapped[str | None] = mapped_column(Text)
+    sufficiency_note: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[str | None] = mapped_column(
         String, ForeignKey("users.id", ondelete="SET NULL")
     )
@@ -69,6 +73,9 @@ class Question(Base):
     explanation: Mapped[str] = mapped_column(Text, nullable=False)
     evaluation_rubric: Mapped[str | None] = mapped_column(Text)   # JSON for short_answer
     source_reference: Mapped[str] = mapped_column(Text, nullable=False)
+    topic: Mapped[str | None] = mapped_column(String(255))
+    evidence_json: Mapped[str | None] = mapped_column(Text)       # JSON list of source citations
+    validation_json: Mapped[str | None] = mapped_column(Text)     # Internal validation metadata
     difficulty: Mapped[str] = mapped_column(
         Enum("beginner", "intermediate", "advanced", name="q_difficulty"),
         default="beginner",

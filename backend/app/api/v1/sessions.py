@@ -21,7 +21,7 @@ from app.api.deps import get_current_user
 from app.core.database import get_db
 from app.models.quiz import LearningResponse, LearningSession, Question, Quiz
 from app.models.user import ProjectMember, User
-from app.sessions.evaluator import evaluate_answer
+from app.sessions.evaluator import evaluate_answer_async
 
 router = APIRouter(tags=["Sessions"])
 
@@ -211,11 +211,13 @@ async def submit_answer(
         except Exception:
             rubric = None
 
-    is_correct, eval_details = evaluate_answer(
+    is_correct, eval_details = await evaluate_answer_async(
         activity_type=question.activity_type,
         submitted=payload.submitted_answer,
         correct=question.correct_answer,
         rubric=rubric,
+        question_text=question.question_text,
+        source_evidence=question.source_reference,
     )
 
     # Persist response

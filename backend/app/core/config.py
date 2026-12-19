@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     clerk_secret_key: str = ""
     clerk_jwks_url: str = ""   # e.g. https://<your-clerk-frontend-api>/v1/jwks
 
+    # ── Gemini Flash AI ───────────────────────────────────────────────────────
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_timeout: int = 60
+    gemini_max_retries: int = 2
+
     # ── Supabase Storage ──────────────────────────────────────────────────────
     supabase_url: str = ""
     supabase_service_role_key: str = ""

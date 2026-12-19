@@ -67,3 +67,30 @@ async def init_db() -> None:
                     await conn.execute(
                         text(f"ALTER TABLE sources ADD COLUMN {col_name} {col_def}")
                     )
+
+            for table_name, extra_cols in (
+                (
+                    "quizzes",
+                    [
+                        ("generation_mode", "TEXT"),
+                        ("model_name", "TEXT"),
+                        ("token_usage_json", "TEXT"),
+                        ("sufficiency_note", "TEXT"),
+                    ],
+                ),
+                (
+                    "questions",
+                    [
+                        ("topic", "TEXT"),
+                        ("evidence_json", "TEXT"),
+                        ("validation_json", "TEXT"),
+                    ],
+                ),
+            ):
+                t_rows = (await conn.execute(text(f"PRAGMA table_info({table_name})"))).fetchall()
+                t_existing = {r[1] for r in t_rows}
+                for col_name, col_def in extra_cols:
+                    if col_name not in t_existing:
+                        await conn.execute(
+                            text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_def}")
+                        )
