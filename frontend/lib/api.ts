@@ -429,6 +429,19 @@ export const knowledge = {
 
 // ─── Quiz ───────────────────────────────────────────────────────────────────
 
+export type QuizMode = "quick_quiz" | "standard_assessment" | "deep_assessment";
+
+export interface SourceCitation {
+  source_id?: string;
+  source_type?: string;
+  page?: number | null;
+  section?: string;
+  file_path?: string;
+  commit_sha?: string;
+  line_range?: string;
+  evidence?: string;
+}
+
 export interface QuizQuestion {
   id: string;
   activity_type:
@@ -446,6 +459,8 @@ export interface QuizQuestion {
   explanation: string;
   source_reference: string;
   difficulty: string;
+  topic?: string | null;
+  sources?: SourceCitation[];
   evaluation_rubric?: Record<string, unknown>;
 }
 
@@ -455,6 +470,8 @@ export interface Quiz {
   title: string;
   description?: string;
   difficulty: string;
+  generation_mode?: string | null;
+  sufficiency_note?: string | null;
   question_count: number;
   created_at: string;
 }
@@ -465,10 +482,12 @@ export interface QuizDetail extends Quiz {
 
 export interface GenerateQuizRequest {
   title?: string;
+  mode?: QuizMode;
   difficulty?: "beginner" | "intermediate" | "advanced";
   question_count?: number;
   activity_types?: string[];
   topic_filter?: string;
+  source_ids?: string[];
 }
 
 export const quizzes = {

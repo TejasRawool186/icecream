@@ -85,6 +85,11 @@ export function SessionPlayer({ quiz, onExit }: SessionPlayerProps) {
           <p className="text-text-secondary mt-2">
             {totalQ} questions · {quiz.difficulty} · source-grounded
           </p>
+          {quiz.sufficiency_note && (
+            <p className="mt-3 mx-auto max-w-md rounded-md border border-border-ice bg-surface-panel px-3.5 py-2 text-xs text-text-secondary">
+              {quiz.sufficiency_note}
+            </p>
+          )}
         </div>
         {error && (
           <p role="alert" className="text-sm text-berry">{error}</p>
@@ -124,9 +129,16 @@ export function SessionPlayer({ quiz, onExit }: SessionPlayerProps) {
       {/* Question */}
       <div className="bg-surface-modal rounded-xl border border-border-ice shadow-card p-6 space-y-6">
         <div>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-pill bg-ice text-arctic text-xs font-medium border border-border-ice mb-3">
-            {question.activity_type.replace(/_/g, " ")}
-          </span>
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-pill bg-ice text-arctic text-xs font-medium border border-border-ice">
+              {question.activity_type.replace(/_/g, " ")}
+            </span>
+            {question.topic && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-pill bg-surface-panel text-text-secondary text-xs font-medium border border-border-ice">
+                {question.topic}
+              </span>
+            )}
+          </div>
           <p className="font-body text-text-primary text-base leading-relaxed whitespace-pre-line">
             {question.question_text}
           </p>

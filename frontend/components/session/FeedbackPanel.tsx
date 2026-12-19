@@ -59,25 +59,30 @@ export function FeedbackPanel({ feedback, onNext, isLast }: FeedbackPanelProps) 
         </div>
       )}
 
-      {/* Short answer keyword breakdown */}
+      {/* Short answer semantic / keyword breakdown */}
       {feedback.evaluation_details?.auto_graded === true && (
-        <div className="p-3 rounded-md bg-surface-card border border-border-ice text-sm">
-          <p className="font-medium text-text-secondary mb-1">
-            Keyword match:{" "}
+        <div className="p-3 rounded-md bg-surface-card border border-border-ice text-sm space-y-1">
+          <p className="font-medium text-text-secondary">
+            {feedback.evaluation_details?.semantic_graded ? "Semantic evaluation: " : "Keyword match: "}
             <span className="text-arctic font-bold">
               {feedback.evaluation_details.score_fraction as string}
             </span>
           </p>
-          {(feedback.evaluation_details.keywords_found as string[]).length > 0 && (
-            <p className="text-mint text-xs">
-              Found: {(feedback.evaluation_details.keywords_found as string[]).join(", ")}
-            </p>
+          {typeof feedback.evaluation_details.feedback === "string" && feedback.evaluation_details.feedback && (
+            <p className="text-xs text-text-secondary">{feedback.evaluation_details.feedback}</p>
           )}
-          {(feedback.evaluation_details.keywords_missing as string[]).length > 0 && (
-            <p className="text-berry text-xs mt-0.5">
-              Missing: {(feedback.evaluation_details.keywords_missing as string[]).join(", ")}
-            </p>
-          )}
+          {Array.isArray(feedback.evaluation_details.keywords_found) &&
+            (feedback.evaluation_details.keywords_found as string[]).length > 0 && (
+              <p className="text-mint text-xs">
+                Covered: {(feedback.evaluation_details.keywords_found as string[]).join(", ")}
+              </p>
+            )}
+          {Array.isArray(feedback.evaluation_details.keywords_missing) &&
+            (feedback.evaluation_details.keywords_missing as string[]).length > 0 && (
+              <p className="text-berry text-xs">
+                Missing: {(feedback.evaluation_details.keywords_missing as string[]).join(", ")}
+              </p>
+            )}
         </div>
       )}
 
