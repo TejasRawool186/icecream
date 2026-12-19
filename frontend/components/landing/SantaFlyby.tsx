@@ -8,7 +8,7 @@ export const SANTA_FLYBY_CONFIG = {
   duration: 14000,
   repeatInterval: 15000,
   image: "/winter/story/santa_reindeer_flying.gif",
-  sound: "/winter/story/Warm%20Holiday%20Laugh.mp3",
+  sound: "/winter/story/warm-holiday-laugh.mp3",
 } as const;
 
 interface SantaFlybyProps {
@@ -101,6 +101,7 @@ export function SantaFlyby({
 
     const unlockEvents: Array<keyof WindowEventMap> = [
       "pointerdown",
+      "click",
       "keydown",
       "touchstart",
     ];
