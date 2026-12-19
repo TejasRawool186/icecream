@@ -8,7 +8,6 @@ import {
   BookOpen,
   Briefcase,
   SlidersHorizontal,
-  Snowflake,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -47,9 +46,14 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#B8EDFF]/15">
           <Link
             href="/"
-            className="flex items-center gap-2 font-display font-extrabold text-lg text-[#F5FCFF] tracking-tight"
+            className="flex items-center gap-2.5 font-display font-extrabold text-lg text-[#F5FCFF] tracking-tight"
           >
-            <Snowflake className="w-5 h-5 text-[#64C8EF]" aria-hidden="true" />
+            <img
+              src="/icecream-logo.png"
+              alt=""
+              aria-hidden="true"
+              className="w-8 h-8 object-contain select-none"
+            />
             <span>ICECREAM</span>
           </Link>
           {onClose && (

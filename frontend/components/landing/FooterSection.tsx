@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Snowflake } from "lucide-react";
 import { WINTER_ASSETS } from "@/lib/winterAssets";
 
 const NAV_COLUMNS = [
@@ -48,11 +47,13 @@ export function FooterSection() {
           <div className="max-w-xs">
             <a
               href="#top"
-              className="inline-flex items-center gap-2 font-iceberg text-xl tracking-[0.06em] text-[#F5FCFF]"
+              className="inline-flex items-center gap-2.5 font-iceberg text-xl tracking-[0.06em] text-[#F5FCFF]"
             >
-              <Snowflake
-                className="h-5 w-5 text-[#64C8EF]"
+              <img
+                src="/icecream-logo.png"
+                alt=""
                 aria-hidden="true"
+                className="h-8 w-8 object-contain select-none"
               />
               <span>ICECREAM</span>
             </a>

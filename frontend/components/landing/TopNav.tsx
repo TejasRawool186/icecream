@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, Snowflake, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useAuth } from "@clerk/nextjs";
 
 const NAV_LINKS = [
@@ -44,9 +44,14 @@ export function TopNav() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <a
           href="#top"
-          className="inline-flex items-center gap-2 font-iceberg text-xl tracking-[0.06em] text-[#F5FCFF] whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2.5 font-iceberg text-xl tracking-[0.06em] text-[#F5FCFF] whitespace-nowrap shrink-0"
         >
-          <Snowflake className="h-5 w-5 text-[#64C8EF]" aria-hidden="true" />
+          <img
+            src="/icecream-logo.png"
+            alt=""
+            aria-hidden="true"
+            className="h-8 w-8 object-contain select-none"
+          />
           <span>ICECREAM</span>
         </a>
 

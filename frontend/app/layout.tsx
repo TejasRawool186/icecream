@@ -6,6 +6,14 @@ export const metadata: Metadata = {
   title: "ICECREAM — Understand your product before your first commit",
   description:
     "Your team's knowledge, architecture, and codebase. Connected. ICECREAM turns scattered docs, websites, and repositories into interactive onboarding.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icecream-logo.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-icon.png",
+  },
 };
 
 export default function RootLayout({
