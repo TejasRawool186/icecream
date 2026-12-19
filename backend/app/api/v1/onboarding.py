@@ -113,6 +113,7 @@ class XPResponse(BaseModel):
     level_label: str
     streak_days: int
     badges: list[dict]
+    all_badges: list[dict] = []
 
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────

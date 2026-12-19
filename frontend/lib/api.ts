@@ -752,18 +752,31 @@ export interface Journey {
   stages: JourneyStage[];
 }
 
+export interface AchievementBadge {
+  id: string;
+  label: string;
+  description: string;
+  criteria?: string;
+  category?: "Ingestion" | "Quizzes" | "Mastery" | "Streaks" | "Exploration" | string;
+  tier?: "Bronze" | "Silver" | "Gold" | "Platinum" | "Mythic" | string;
+  xp_bonus?: number;
+  icon: string;
+  color: string;
+  inspiration?: string;
+  unlocked?: boolean;
+  progress?: {
+    current: number;
+    target: number;
+  };
+}
+
 export interface XPSummary {
   total_xp: number;
   level: number;
   level_label: string;
   streak_days: number;
-  badges: Array<{
-    id: string;
-    label: string;
-    description: string;
-    icon: string;
-    color: string;
-  }>;
+  badges: AchievementBadge[];
+  all_badges?: AchievementBadge[];
 }
 
 export const onboarding = {

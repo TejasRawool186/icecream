@@ -8,6 +8,7 @@ import {
   BookOpen,
   Briefcase,
   SlidersHorizontal,
+  Trophy,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ const nav = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Knowledge Sources", href: "/sources", icon: FolderOpen },
   { label: "Learning Studio", href: "/learn", icon: BookOpen },
+  { label: "Achievements", href: "/achievements", icon: Trophy },
   { label: "Project", href: "/explore/project", icon: Briefcase },
   { label: "Settings", href: "/settings", icon: SlidersHorizontal },
 ];

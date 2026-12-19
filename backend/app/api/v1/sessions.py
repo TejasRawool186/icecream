@@ -292,7 +292,7 @@ async def complete_session(
     if quiz:
         from app.services.xp import (
             XP_QUIZ_COMPLETE, XP_SCORE_80_BONUS, XP_SCORE_100_BONUS,
-            award_xp, award_badge,
+            award_xp, evaluate_and_award_achievements,
         )
         xp_earned = XP_QUIZ_COMPLETE
         if score >= 80:
@@ -300,11 +300,7 @@ async def complete_session(
         if score >= 100:
             xp_earned += XP_SCORE_100_BONUS
         await award_xp(current_user.id, quiz.project_id, xp_earned, db)
-
-        # Badges
-        await award_badge(current_user.id, quiz.project_id, "FIRST_QUIZ", db)
-        if score >= 100:
-            await award_badge(current_user.id, quiz.project_id, "PERFECT_SCORE", db)
+        await evaluate_and_award_achievements(current_user.id, quiz.project_id, db)
 
     return CompletionResponse(
         session_id=session.id,

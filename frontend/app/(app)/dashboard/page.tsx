@@ -121,15 +121,26 @@ export default function DashboardPage() {
       {statsError && <ErrorState message={statsError} />}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map((item) => (
-          <StatCard
-            key={item.label}
-            label={item.label}
-            value={item.value}
-            sub={item.sub}
-            icon={item.icon}
-          />
-        ))}
+        {statCards.map((item) =>
+          item.label === "Achievements" ? (
+            <Link key={item.label} href="/achievements" className="block">
+              <StatCard
+                label={item.label}
+                value={item.value}
+                sub="View all 32 badges →"
+                icon={item.icon}
+              />
+            </Link>
+          ) : (
+            <StatCard
+              key={item.label}
+              label={item.label}
+              value={item.value}
+              sub={item.sub}
+              icon={item.icon}
+            />
+          )
+        )}
       </div>
 
       <DashboardDivider />
