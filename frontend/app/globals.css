@@ -237,8 +237,49 @@ code, pre, kbd, samp, .font-mono {
   .animate-drift-slow,
   .animate-crystal-bob,
   .animate-twinkle,
-  .animate-twinkle-delayed {
+  .animate-twinkle-delayed,
+  .santa-flyby-image {
     animation: none !important;
+  }
+}
+
+.santa-flyby-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 48;
+}
+
+.santa-flyby-image {
+  position: absolute;
+  left: 0;
+  top: 26vh;
+  width: min(360px, 55vw);
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  will-change: transform;
+  animation-name: santa-fly-across;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (min-width: 768px) {
+  .santa-flyby-image {
+    top: 27vh;
+    width: min(420px, 38vw);
+  }
+}
+
+@keyframes santa-fly-across {
+  from {
+    transform: translate3d(-110%, 0, 0);
+  }
+  to {
+    transform: translate3d(110vw, 0, 0);
   }
 }
 

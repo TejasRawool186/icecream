@@ -86,9 +86,11 @@ export function WorkflowSection() {
                 strokeWidth="3"
                 strokeLinecap="round"
                 fill="none"
-                initial={{ pathLength: prefersReduced ? 1 : 0 }}
+                pathLength={1}
+                strokeDasharray="1"
+                initial={{ strokeDashoffset: prefersReduced ? 0 : 1 }}
                 animate={{
-                  pathLength: prefersReduced || inView ? 1 : 0,
+                  strokeDashoffset: prefersReduced || inView ? 0 : 1,
                 }}
                 transition={{
                   duration: prefersReduced ? 0 : 1.15,
@@ -122,9 +124,11 @@ export function WorkflowSection() {
                 stroke="#36D8C4"
                 strokeWidth="2.5"
                 fill="none"
-                initial={{ pathLength: prefersReduced ? 1 : 0 }}
+                pathLength={1}
+                strokeDasharray="1"
+                initial={{ strokeDashoffset: prefersReduced ? 0 : 1 }}
                 animate={{
-                  pathLength: prefersReduced || inView ? 1 : 0,
+                  strokeDashoffset: prefersReduced || inView ? 0 : 1,
                 }}
                 transition={{
                   duration: prefersReduced ? 0 : 1.15,

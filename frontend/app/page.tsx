@@ -1,4 +1,5 @@
 import { Snowfall } from "@/components/landing/Snowfall";
+import { SantaFlyby } from "@/components/landing/SantaFlyby";
 import { TopNav } from "@/components/landing/TopNav";
 import { WinterHero } from "@/components/landing/WinterHero";
 import { WinterWelcomeSection } from "@/components/landing/WinterWelcomeSection";
@@ -20,6 +21,7 @@ export default function HomePage() {
       </a>
 
       <Snowfall />
+      <SantaFlyby />
       <TopNav />
 
       <main>

@@ -12,6 +12,10 @@ interface Snowflake {
   phase: number;
   opacity: number;
   depth: number;
+  isCrystal: boolean;
+  rotation: number;
+  rotSpeed: number;
+  color: string;
 }
 
 interface SnowfallProps {
@@ -19,9 +23,55 @@ interface SnowfallProps {
   density?: "subtle" | "normal";
 }
 
+// Cohesive winter palette: snow white, icy cyan, arctic sky, soft frost, subtle aurora
+const FLAKE_COLORS = [
+  "245, 252, 255", // #F5FCFF snow white
+  "245, 252, 255", // weighted toward pure snow
+  "184, 237, 255", // #B8EDFF icy cyan
+  "100, 200, 239", // #64C8EF arctic sky
+  "168, 235, 255", // soft ice blue
+  "138, 240, 224", // subtle aurora mint tint
+];
+
+function drawCrystal(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  rotation: number,
+  color: string,
+  opacity: number
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+  ctx.strokeStyle = `rgba(${color}, ${opacity})`;
+  ctx.lineWidth = Math.max(0.7, r * 0.16);
+  ctx.lineCap = "round";
+
+  // 6-pointed symmetrical crystal arms + tiny V-branches on larger flakes
+  for (let arm = 0; arm < 6; arm++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -r);
+    if (r >= 3.6) {
+      const bY = -r * 0.58;
+      const bLen = r * 0.3;
+      ctx.moveTo(0, bY);
+      ctx.lineTo(-bLen * 0.7, bY - bLen * 0.7);
+      ctx.moveTo(0, bY);
+      ctx.lineTo(bLen * 0.7, bY - bLen * 0.7);
+    }
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
 export function Snowfall({
   contained = false,
-  density = "subtle",
+  density = "normal",
 }: SnowfallProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -46,45 +96,58 @@ export function Snowfall({
     let lastTime = performance.now();
 
     const getCount = (w: number) => {
-      const base = density === "subtle" ? 0.6 : 1;
-      if (reducedMotion) return Math.round((w < 768 ? 12 : 20) * base);
-      if (w < 640) return Math.round(24 * base);
-      if (w < 1024) return Math.round(40 * base);
-      return Math.round(58 * base);
+      const base = density === "subtle" ? 0.65 : 1;
+      if (reducedMotion) return Math.round((w < 768 ? 14 : 24) * base);
+      if (w < 640) return Math.round(32 * base);
+      if (w < 1024) return Math.round(52 * base);
+      return Math.round(74 * base);
     };
 
     const createFlake = (w: number, h: number, randomY: boolean): Snowflake => {
       const rand = Math.random();
-      const depth = rand < 0.5 ? 0 : rand < 0.84 ? 1 : 2;
+      // 3 depth layers: far tiny, mid small, near crystal flakes
+      const depth = rand < 0.45 ? 0 : rand < 0.8 ? 1 : 2;
+      const isCrystal = depth === 2 ? Math.random() < 0.78 : depth === 1 ? Math.random() < 0.42 : false;
+
       const radius =
         depth === 0
-          ? 0.9 + Math.random() * 0.8
+          ? 0.9 + Math.random() * 0.9
           : depth === 1
-          ? 1.5 + Math.random() * 1.0
-          : 2.3 + Math.random() * 1.2;
+            ? isCrystal
+              ? 2.2 + Math.random() * 1.6
+              : 1.5 + Math.random() * 1.1
+            : isCrystal
+              ? 3.8 + Math.random() * 3.4
+              : 2.3 + Math.random() * 1.3;
+
       const speedY =
         depth === 0
           ? 12 + Math.random() * 10
           : depth === 1
-          ? 24 + Math.random() * 14
-          : 38 + Math.random() * 18;
+            ? 22 + Math.random() * 14
+            : 34 + Math.random() * 18;
+
       const opacity =
         depth === 0
-          ? 0.2 + Math.random() * 0.18
+          ? 0.25 + Math.random() * 0.2
           : depth === 1
-          ? 0.32 + Math.random() * 0.22
-          : 0.42 + Math.random() * 0.24;
+            ? 0.38 + Math.random() * 0.24
+            : 0.48 + Math.random() * 0.28;
 
       return {
         x: Math.random() * w,
-        y: randomY ? Math.random() * h : -10 - Math.random() * 24,
+        y: randomY ? Math.random() * h : -12 - Math.random() * 24,
         radius,
         speedY,
-        driftAmp: depth === 0 ? 5 : depth === 1 ? 10 : 15,
-        driftFreq: 0.3 + Math.random() * 0.4,
+        driftAmp: depth === 0 ? 5 : depth === 1 ? 11 : 16,
+        driftFreq: 0.3 + Math.random() * 0.45,
         phase: Math.random() * Math.PI * 2,
         opacity,
         depth,
+        isCrystal,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * (depth === 2 ? 0.9 : 0.5),
+        color: FLAKE_COLORS[Math.floor(Math.random() * FLAKE_COLORS.length)],
       };
     };
 
@@ -124,19 +187,24 @@ export function Snowfall({
           f.x +=
             Math.sin(t * f.driftFreq + f.phase) * f.driftAmp * dt +
             (f.depth + 1) * 3 * dt;
+          f.rotation += f.rotSpeed * dt;
 
-          if (f.y > height + 10) {
-            f.y = -10;
+          if (f.y > height + 14) {
+            f.y = -12;
             f.x = Math.random() * width;
           }
-          if (f.x > width + 10) f.x = -10;
-          if (f.x < -10) f.x = width + 10;
+          if (f.x > width + 14) f.x = -12;
+          if (f.x < -14) f.x = width + 12;
         }
 
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(245, 252, 255, ${f.opacity})`;
-        ctx.fill();
+        if (f.isCrystal) {
+          drawCrystal(ctx, f.x, f.y, f.radius, f.rotation, f.color, f.opacity);
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${f.color}, ${f.opacity})`;
+          ctx.fill();
+        }
       }
     };
 
@@ -179,4 +247,3 @@ export function Snowfall({
     />
   );
 }
-

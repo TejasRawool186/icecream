@@ -177,9 +177,11 @@ export function WinterJourneySection() {
                   strokeWidth="3"
                   strokeLinecap="round"
                   fill="none"
-                  initial={{ pathLength: prefersReduced ? 1 : 0 }}
+                  pathLength={1}
+                  strokeDasharray="1"
+                  initial={{ strokeDashoffset: prefersReduced ? 0 : 1 }}
                   animate={{
-                    pathLength: prefersReduced || inView ? 1 : 0,
+                    strokeDashoffset: prefersReduced || inView ? 0 : 1,
                   }}
                   transition={{
                     duration: prefersReduced ? 0 : 1.1,

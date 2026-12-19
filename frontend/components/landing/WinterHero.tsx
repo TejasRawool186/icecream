@@ -1,12 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
-import { useAuth } from "@clerk/nextjs";
 
 export function WinterHero() {
-  const { isSignedIn } = useAuth();
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -271,38 +267,6 @@ export function WinterHero() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[42] h-14 sm:h-16 bg-gradient-to-t from-[#F5FCFF] via-[#F5FCFF]/45 to-transparent"
         />
-
-        {/* High-contrast foreground CTA dock (z-45) */}
-        <div className="absolute inset-x-0 bottom-4 sm:bottom-6 z-[45] px-4">
-          <div className="mx-auto flex max-w-2xl flex-col items-center gap-2 text-center">
-            <div className="inline-flex flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-[#B8EDFF]/25 bg-[#07194D]/88 px-3.5 py-2.5 backdrop-blur-md shadow-[0_18px_40px_rgba(7,25,77,0.4)]">
-              {!isSignedIn ? (
-                <Link
-                  href="/sign-up"
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#FFB84E] px-5 py-2 text-sm font-bold text-[#07194D] transition-all duration-150 hover:bg-[#ffc773] active:scale-[0.98] whitespace-nowrap"
-                >
-                  <span>Get Started</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              ) : (
-                <Link
-                  href="/dashboard"
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#36D8C4] px-5 py-2 text-sm font-bold text-[#07194D] transition-all duration-150 hover:bg-[#5ae3d2] active:scale-[0.98] whitespace-nowrap"
-                >
-                  <span>Open Workspace</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              )}
-              <a
-                href="#problem"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#B8EDFF]/30 bg-[#153D8A]/65 px-4 py-2 text-sm font-semibold text-[#F5FCFF] transition-colors duration-150 hover:bg-[#153D8A] whitespace-nowrap"
-              >
-                <span>Explore Platform</span>
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { CheckCircle2, FileCheck2, HelpCircle, Sparkles } from "lucide-react";
 import { WINTER_ASSETS } from "@/lib/winterAssets";
 import {
@@ -64,6 +64,11 @@ export function CapabilitiesSection() {
     target: trailContainerRef,
     offset: ["start 75%", "end 70%"],
   });
+  const trailLength = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReduced ? [1, 1] : [0, 1]
+  );
 
   useEffect(() => {
     if (prefersReduced) return;
@@ -116,7 +121,7 @@ export function CapabilitiesSection() {
                 strokeWidth="2.5"
                 strokeDasharray="8 6"
                 fill="none"
-                style={{ pathLength: prefersReduced ? 1 : scrollYProgress }}
+                style={{ pathLength: trailLength }}
               />
             </svg>
           </div>

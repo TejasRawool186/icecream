@@ -24,6 +24,8 @@ export const WINTER_ASSETS = {
     contentConversionIllustration: "/winter/story/content-conversion-illustration.png",
     workflowDiagramIllustration: "/winter/story/workflow-diagram-illustration.png",
     stackedDocumentsIllustration: "/winter/story/stacked-documents-illustration.png",
+    santaFlybyGif: "/winter/story/santa_reindeer_flying.gif",
+    warmHolidayLaughMp3: "/winter/story/Warm%20Holiday%20Laugh.mp3",
   },
   footer: {
     snowyFieldsWebp: "/winter/footer/snowy-fields.webp",
